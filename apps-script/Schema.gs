@@ -1,32 +1,32 @@
 const FIELDS = [
   [
     "fechaEvento",
-    "Fecha del evento",
+    "¿Cuándo ocurrió? · Fecha",
     "date"
   ],
   [
     "horaEvento",
-    "Hora del evento",
+    "Hora aproximada del evento",
     "time"
   ],
   [
     "fechaReporte",
-    "Fecha del reporte",
+    "Fecha del reporte (automática)",
     "date"
   ],
   [
     "horaReporte",
-    "Hora del reporte",
+    "Hora del reporte (automática)",
     "time"
   ],
   [
     "area",
-    "Área donde ocurrió",
+    "Área o departamento",
     "area"
   ],
   [
     "turno",
-    "Turno",
+    "Turno del evento",
     [
       "MAÑANA",
       "TARDE",
@@ -35,28 +35,22 @@ const FIELDS = [
   ],
   [
     "trabajador",
-    "Nombre del trabajador",
+    "Nombre de la persona involucrada",
     "text"
   ],
   [
-    "aviso",
-    "Nombre y puesto de la persona a la que dieron aviso",
-    "text",
-    false
-  ],
-  [
     "puesto",
-    "Puesto",
+    "Puesto de la persona involucrada",
     "text"
   ],
   [
     "supervisor",
-    "Supervisor responsable",
+    "Supervisor del área",
     "text"
   ],
   [
     "evento",
-    "Tipo de evento",
+    "¿Qué deseas reportar?",
     [
       "ACCIDENTE DE TRABAJO",
       "INCIDENTE SIN LESIÓN",
@@ -67,7 +61,7 @@ const FIELDS = [
   ],
   [
     "lesion",
-    "Tipo de lesión",
+    "¿Qué lesiones presenta?",
     [
       "GOLPE O MORETÓN",
       "CORTADURA O HERIDA",
@@ -82,14 +76,15 @@ const FIELDS = [
       "SANGRADO",
       "AFECTACIÓN EMOCIONAL (CRISIS DE PANICO O SUSTO INTENSO)",
       "OTRA LESIÓN",
-      "NO PRESENTA LESIÓN"
+      "NO PRESENTA LESIÓN",
+      "POR DETERMINAR"
     ],
     true,
     "multi"
   ],
   [
     "clasificacion",
-    "Clasificación inicial",
+    "Clasificación inicial de la lesión",
     [
       "LESIÓN LEVE",
       "REQUIERE VALORACIÓN MEDICA",
@@ -99,12 +94,12 @@ const FIELDS = [
   ],
   [
     "actividad",
-    "¿Qué actividad realizaba el trabajador?",
+    "¿Qué actividad se realizaba?",
     "textarea"
   ],
   [
     "que",
-    "¿Qué ocurrió?",
+    "Describe lo ocurrido o el riesgo observado",
     "textarea"
   ],
   [
@@ -114,12 +109,13 @@ const FIELDS = [
   ],
   [
     "objeto",
-    "¿Qué objeto o maquinaria estuvo involucrado?",
-    "textarea"
+    "Equipo, herramienta u objeto involucrado",
+    "textarea",
+    false
   ],
   [
     "parte",
-    "Parte lesionada del cuerpo",
+    "¿Qué partes del cuerpo resultaron lesionadas?",
     [
       "CABEZA O ROSTRO",
       "OJOS",
@@ -137,26 +133,28 @@ const FIELDS = [
   ],
   [
     "testigos",
-    "En caso de haber testigos mencione su nombre completo",
-    "text"
+    "Nombre de los testigos, si los hubo",
+    "text",
+    false
   ],
   [
     "acciones",
-    "Indique las acciones inmediatas tomadas tras el incidente",
+    "¿Qué acciones inmediatas se tomaron?",
     "textarea"
   ],
   [
     "eppAdecuado",
-    "¿Se considera que el área de trabajo involucrada cuenta con equipo de protección personal adecuado?",
+    "¿El área cuenta con EPP adecuado?",
     [
       "Sí",
       "No",
       "Parcialmente"
-    ]
+    ],
+    false
   ],
   [
     "severidad",
-    "Severidad preliminar estimada del evento (1 muy baja – 5 crítica)",
+    "Severidad preliminar del evento (1 baja – 5 crítica)",
     [
       "1",
       "2",
@@ -167,7 +165,7 @@ const FIELDS = [
   ],
   [
     "riesgos",
-    "Seleccione los factores de riesgo o causas raíz que contribuyeron al evento",
+    "¿Qué factores de riesgo identificaste?",
     [
       "Falta de orden y limpieza",
       "Herramienta o equipo defectuoso",
@@ -177,12 +175,12 @@ const FIELDS = [
       "Fatiga o exceso de horas laborales",
       "Otro"
     ],
-    true,
+    false,
     "multi"
   ],
   [
     "epp",
-    "Indique el tipo de equipo de protección personal (EPP) que portaba el trabajador al momento del evento",
+    "¿Qué EPP utilizaba la persona?",
     [
       "Casco de seguridad",
       "Lentes o goggles de protección",
@@ -192,15 +190,36 @@ const FIELDS = [
       "Arnés de seguridad",
       "Ninguno"
     ],
-    true,
+    false,
     "multi"
   ],
   [
     "traslado",
-    "¿Se requirió el traslado del trabajador a un centro médico u hospital?",
+    "¿Se requirió traslado a un centro médico?",
     [
       "Sí",
       "No"
     ]
+  ],
+  [
+    "avisoNombre",
+    "¿A quién se informó? · Nombre",
+    "text",
+    false
+  ],
+  [
+    "avisoPuesto",
+    "Puesto de la persona informada",
+    "text",
+    false
+  ],
+  [
+    "aviso",
+    "Persona informada (registro anterior)",
+    "text",
+    false
   ]
 ];
+function applicable_(k,d){const e=d.evento,acc=e==='ACCIDENTE DE TRABAJO',incident=e==='INCIDENTE SIN LESIÓN'||e==='CASI ACCIDENTE',act=e==='ACTO INSEGURO',condition=e==='CONDICIÓN INSEGURA',known=acc||incident||act||condition;if(k==='evento')return true;if(!known)return false;if(['fechaReporte','horaReporte','aviso'].includes(k))return false;if(['lesion','clasificacion','traslado'].includes(k))return acc;if(k==='parte')return acc&&Array.isArray(d.lesion)&&d.lesion.some(x=>!['NO PRESENTA LESIÓN','POR DETERMINAR'].includes(x));if(k==='severidad')return acc||incident;if(['trabajador','puesto','epp'].includes(k))return !condition;if(k==='como')return acc||incident;if(k==='actividad')return !condition;return true}
+function required_(f,d){if(!applicable_(f[0],d))return false;if(['trabajador','puesto'].includes(f[0]))return d.evento==='ACCIDENTE DE TRABAJO';if(f[0]==='clasificacion')return !((d.lesion||[]).includes('NO PRESENTA LESIÓN'));return f[3]!==false}
+function selectedValid_(k,v){if(!Array.isArray(v))return true;const exclusive=k==='lesion'?['NO PRESENTA LESIÓN','POR DETERMINAR']:k==='epp'?['Ninguno']:[];return !v.some(x=>exclusive.includes(x))||v.length===1}
