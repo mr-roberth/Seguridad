@@ -1,223 +1,2811 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_top"><style>
-:root{--forest:#0d4a35;--deep:#073728;--green:#087a50;--lime:#a9cf38;--paper:#f4f7f4;--ink:#163129;--line:#dce6e1}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,sans-serif}header{background:var(--deep);color:white;padding:18px 5%;display:flex;align-items:center;gap:22px;flex-wrap:wrap}header img{width:150px;background:white;padding:8px;border-radius:12px}header h1{font-size:23px;margin:0}nav{display:flex;gap:8px;flex-wrap:wrap;padding:16px 5%;background:white;border-bottom:1px solid var(--line)}button{font:inherit;cursor:pointer;background:var(--green);color:white;border:0;padding:11px 16px;border-radius:9px;font-weight:650}nav button{background:#e9f6ef;color:var(--forest)}nav button.active{background:var(--forest);color:white}main{max-width:1200px;margin:auto;padding:24px 20px}section,.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 8px 25px #0f33270b}h2,h3{margin-top:0}label{display:block;font-weight:600;margin-bottom:7px}input,textarea,select{font:inherit;border:1px solid #b9cec4;border-radius:8px;padding:10px;width:100%;background:white;color:var(--ink)}textarea{min-height:90px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}.wide{grid-column:1/-1}.opts{display:flex;flex-wrap:wrap;gap:8px 18px}.opts label{font-weight:400;display:flex;align-items:center;gap:6px}.opts input{width:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.kpi{padding:18px;border:1px solid var(--line);border-radius:14px;background:#f4f7f4}.kpi strong{font-size:32px;display:block;color:var(--forest)}.bar{height:12px;background:var(--green);border-radius:5px}.entry{border-bottom:1px solid var(--line);padding:14px 0}.status{font-weight:700;padding:5px 10px;border-radius:9px;background:#e9f6ef}.Abierto{background:#faeaea;color:#a43d39}.En{background:#fff5df;color:#92600b}small{color:#65756f}#msg{white-space:pre-wrap;color:#a43d39;padding:8px}a{color:var(--green)}button:disabled{opacity:.5}img.evidence{max-width:100%;max-height:500px}pre{white-space:pre-wrap;font:inherit}footer{padding:20px;text-align:center;color:#65756f}</style><style>
-body{background:#f3f6f4}header{position:sticky;top:0;z-index:5;background:#fff;color:#163129;border-bottom:1px solid #dce6e1;padding:12px max(18px,calc((100vw - 1000px)/2));gap:12px;flex-wrap:nowrap}header img{width:112px;background:none;padding:0;border-radius:0}header h1{font-size:16px;letter-spacing:-.02em}header small{color:#087a50!important;font-size:10px;letter-spacing:.13em;font-weight:800}#identity{font-size:11px;color:#65756f;display:block;overflow-wrap:anywhere}main{max-width:1000px;padding:18px 16px 100px}nav{position:fixed;bottom:0;left:0;right:0;z-index:10;justify-content:center;gap:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 30px #07372815;border-top:1px solid #dce6e1}nav button{flex:1;max-width:170px;background:transparent;font-size:11px;padding:8px 3px;display:grid;justify-items:center;gap:4px;min-height:55px;color:#65756f}nav button svg{width:23px;height:23px}nav button.active{background:#e9f6ef;color:#087a50}section{padding:20px;border:0;box-shadow:0 5px 24px #0737280a}h2{font-size:23px;letter-spacing:-.04em}h3{font-size:17px}footer{display:none}button{min-height:44px}input,select,textarea{min-height:48px;font-size:16px;border-color:#dce6e1;background:#f9fbfa}input:focus,textarea:focus,select:focus{outline:2px solid #087a50;outline-offset:1px}label{font-size:13px;line-height:1.4}#msg:empty{display:none}#msg{background:#fff5df;border-radius:12px;margin-bottom:12px;font-size:13px;color:#785516;padding:12px}.hero{background:linear-gradient(135deg,#073728,#0d4a35 75%,#176d47);color:white;padding:28px;border-radius:24px;position:relative;overflow:hidden}.hero:after{content:'';position:absolute;border:1px solid #a9cf3855;width:220px;height:220px;border-radius:50%;right:-100px;top:-90px;pointer-events:none}.hero h2{font-size:32px;margin:12px 0;line-height:1.08;max-width:560px}.hero p{color:#d2e6da;max-width:450px}.hero button{background:#a9cf38;color:#073728;margin-top:12px;width:100%;max-width:320px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.15em;color:#a9cf38}.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.quick button{background:white;color:#163129;text-align:left;display:grid;gap:8px;padding:18px;border:1px solid #dce6e1;border-radius:18px;min-height:110px}.quick svg{width:26px;height:26px;color:#087a50}.quick small{font-weight:400}.cards{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin:15px 0}.kpi{background:white;border:1px solid #e2ebe6;min-height:96px}.kpi strong{font-size:29px}.entry{background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:15px;margin:12px 0}.stephead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.stephead small{font-weight:750;color:#087a50}.track{height:6px;border-radius:10px;background:#e5ede8;margin:12px 0 20px;overflow:hidden}.track i{display:block;height:100%;background:#087a50;border-radius:10px;transition:width .2s}.steps{display:flex;gap:6px;margin-bottom:22px}.steps span{flex:1;text-align:center;font-size:11px;color:#65756f;padding:5px 0;border-radius:8px}.steps .current{background:#e9f6ef;color:#087a50;font-weight:800}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}.opts label{border:1px solid #dce6e1;border-radius:12px;padding:12px;min-height:48px;margin:0;background:#fff;font-size:13px}.opts label:has(input:checked){border-color:#087a50;background:#e9f6ef;color:#0d4a35}.opts input{accent-color:#087a50;min-height:0;width:18px;height:18px;flex-shrink:0}.actions{display:flex;gap:10px;justify-content:space-between;margin-top:24px}.actions button{flex:1}.secondary{background:#e9f6ef;color:#0d4a35}.upload{padding:18px;border:2px dashed #a9c5b6;border-radius:14px;background:#f4f7f4}.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.photos img{width:85px;height:85px;object-fit:cover;border-radius:10px}.empty{padding:26px 12px;text-align:center;color:#65756f;background:#f4f7f4;border-radius:14px;margin:14px 0}.empty svg{width:36px;height:36px;display:block;margin:0 auto 10px;color:#087a50}@media(min-width:850px){nav{top:76px;bottom:auto;position:sticky;justify-content:flex-start;padding:8px max(18px,calc((100vw - 1000px)/2));box-shadow:none}nav button{display:flex;align-items:center;justify-content:center;max-width:160px;font-size:13px}main{padding-bottom:30px}.quick{grid-template-columns:repeat(4,1fr)}}@media(max-width:480px){section{padding:16px}.hero{padding:22px}.hero h2{font-size:29px}.fields{gap:15px}.steps span{font-size:10px}.cards{grid-template-columns:repeat(2,1fr)}}
-</style><style>
-header{height:58px;padding:7px 16px;gap:10px;justify-content:space-between}header img{width:106px;max-height:35px;object-fit:contain;filter:brightness(0) saturate(100%) invert(21%) sepia(23%) saturate(1578%) hue-rotate(111deg) brightness(93%) contrast(95%)}header h1{font-size:13px}header small{display:none}header #identity{font-size:10px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header>div{flex:1;min-width:0}.head-btn{min-height:34px;padding:6px 10px;background:#e9f6ef;color:#0d4a35;font-size:11px;white-space:nowrap}main{padding-top:12px}nav{padding-top:4px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}nav button{min-height:47px;gap:2px;font-size:10px}nav button svg{width:21px;height:21px}.hero{padding:22px}.hero h2{font-size:clamp(25px,5vw,36px)}.quick button{min-height:90px;padding:14px}.welcome{max-width:430px;margin:6vh auto 0;padding:25px}.welcome h2{font-size:28px}.welcome button{width:100%;margin:8px 0}.welcome .secondary{border:1px solid #dce6e1}.welcome small{display:block;line-height:1.6}.role-chip{font-size:11px;color:#087a50;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.perm-grid{display:grid;gap:8px;margin:12px 0}.perm-grid label{display:flex;gap:10px;align-items:center;background:#f4f7f4;border:1px solid #dce6e1;padding:10px;border-radius:12px;margin:0}.perm-grid input{width:18px;height:18px;min-height:0;accent-color:#087a50}.user-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #dce6e1}.user-row>div{min-width:0;overflow-wrap:anywhere}.user-row p{margin:4px 0;font-size:12px;color:#65756f}.chartgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.charttile{padding:14px;border:1px solid #dce6e1;border-radius:14px;min-height:130px;background:#fff}.charttile img{width:100%;height:auto}.charttile h3{font-size:14px}.charttile .empty{padding:18px}.sourcefilters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.sourcefilters span{background:#e9f6ef;color:#0d4a35;border-radius:8px;padding:7px;font-size:12px}.kpi strong{font-size:clamp(19px,5vw,29px);overflow-wrap:anywhere} @media(min-width:850px){nav{top:58px}header{padding-inline:max(16px,calc((100vw - 1000px)/2))}}@media(max-width:400px){header img{width:90px}header h1{font-size:12px}header #identity{max-width:130px}.hero h2{font-size:26px}}
-</style><style>.event-cards{display:grid;gap:10px}.event-card{display:flex;align-items:center;gap:13px;text-align:left;background:#fff;color:#163129;border:1px solid #dce6e1;border-radius:15px;padding:14px;min-height:80px;width:100%}.event-card:hover,.event-card.chosen{border-color:#087a50;background:#e9f6ef}.event-card>div{flex:1;display:grid;gap:5px}.event-card strong{font-size:13px;letter-spacing:.015em}.event-card small{line-height:1.4;font-weight:400}.event-icon{display:grid;place-items:center;background:#e9f6ef;color:#087a50;font-size:25px;width:42px;height:42px;border-radius:12px;flex:none}.chevron{font-size:23px;color:#087a50}.event-chip{background:#e9f6ef;color:#0d4a35;font-size:11px;font-weight:800;padding:8px 12px;border-radius:9px;display:inline-block;margin:0 0 10px}.media-buttons{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.media-buttons button{background:#fff;color:#0d4a35;border:1px solid #b9d8c8;font-size:13px;padding:10px 7px}.media-preview{width:120px;display:grid;gap:5px}.media-preview img,.media-preview video{width:120px;height:90px;object-fit:cover;border-radius:10px}.media-preview small{overflow-wrap:anywhere}.media-preview button{background:#e9f6ef;color:#0d4a35;padding:6px;font-size:12px}.evidence{max-width:100%;max-height:65vh}.steps{overflow:auto}.steps span{min-width:46px;flex:1}.upload{grid-column:1/-1} @media(min-width:750px){.event-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>
-.svg-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}.svg-icon svg{width:20px;height:20px;display:block}.with-icon{display:inline-flex;gap:8px;align-items:center;justify-content:center}.with-icon svg{width:19px;height:19px}.hero .with-icon{display:flex}.event-icon svg{width:25px;height:25px}.event-Accidente{background:#faeaea;color:#b3423d}.event-Incidente,.event-Casi{background:#fff4d8;color:#9b6a09}.event-Condicion,.event-Acto{background:#e9f6ef;color:#087a50}.step-title{display:flex;align-items:center;gap:10px}.step-title>.svg-icon{color:#087a50;background:#e9f6ef;padding:8px;border-radius:12px}.field-label{display:flex;align-items:center;gap:7px}.field-label>.svg-icon{color:#087a50}.field-label svg{width:17px;height:17px}.media-buttons button{display:flex;flex-direction:column;gap:7px;min-height:72px}.media-buttons button svg{width:23px;height:23px}.login-mark{display:grid;place-items:center;background:#e9f6ef;color:#087a50;width:56px;height:56px;border-radius:18px;margin-bottom:14px}.login-mark svg{width:32px;height:32px}.head-tools{display:flex;align-items:center;gap:5px;flex:none!important}.head-tools button{display:inline-flex;align-items:center;gap:4px;padding:5px 7px}.head-tools button[hidden]{display:none}.head-tools svg{width:14px;height:14px}.head-tools #update{background:transparent;color:#087a50;font-weight:800;font-size:10px}#updateNotice:not([hidden]){position:sticky;top:58px;z-index:11;background:#e9f6ef;color:#0d4a35;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12px}#updateNotice span:not(.svg-icon){flex:1}#updateNotice button{min-height:32px;font-size:12px;padding:6px 10px} @media(max-width:430px){header{gap:6px;padding-inline:9px}header img{width:75px}header h1{font-size:11px}header #identity{max-width:110px}.head-tools #account{font-size:10px;padding:5px}.head-tools #update{padding:3px}.head-tools #update .svg-icon{display:none}.event-card{padding:12px}.event-card strong{font-size:12px}.media-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.media-buttons button{font-size:11px}}
-
-#offlineNotice[hidden]{display:none!important}
-#offlineNotice{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;line-height:1.2;background:#edf5ef;color:#163129;border-radius:14px;padding:5px 9px;max-width:240px}
-#offlineNotice .dot{width:9px;height:9px;border-radius:50%;background:#d69d25;flex:0 0 9px}
-#offlineNotice.online .dot{background:#16a36e}#offlineNotice.offline .dot{background:#d7393d}
-#offlineNotice button{font-size:10px;padding:3px 6px;border-radius:8px;background:#dce9e0;color:#163129}
-.audit-table{overflow:auto}.audit-table table{border-collapse:collapse;width:100%;font-size:13px}.audit-table th,.audit-table td{padding:8px;border-bottom:1px solid #dce6e1;text-align:left;vertical-align:top}.audit-table th{white-space:nowrap;background:#edf5ef}.danger-action{background:#b42328;color:white}
-</style></head><body>
-<header><img alt="OLEOLAB" src="https://raw.githubusercontent.com/mr-roberth/Almacen/main/assets/oleolab-logo.png"><div><small style="color:#bde7c9">SEGURIDAD E HIGIENE</small><h1>Seguridad Industrial</h1><span id="identity"></span></div><div class="head-tools"><div id="offlineNotice" hidden role="status" aria-live="polite"></div><button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.1.0</button><button class="head-btn" id="account" hidden>Cuenta</button></div></header><div id="updateNotice" hidden role="status"></div><nav id="nav"></nav><main><div id="msg" role="status"></div><div id="view"></div></main><footer>OLEOLAB · Sistema interno de seguridad</footer><script>
-let D,tab='Inicio',activeActions=0;const APP_BUILD=40100,APP_VERSION='4.4.0';let nextRelease=null,checking=false;const preview=!(typeof google!=='undefined'&&google.script&&google.script.run);const $=id=>document.getElementById(id);const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};const api=(name,...args)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[name](...args));const msg=t=>$('msg').textContent=t||'';function button(t,fn){let b=el('button',t);b.type='button';let k=buttonIcon(t);if(k){b.classList.add('with-icon');b.prepend(icon(k))}b.onclick=async()=>{activeActions++;b.disabled=true;msg('');try{await fn()}catch(e){msg(e.message||String(e))}finally{activeActions--;b.disabled=false;showUpdate()}};return b}function buttonIcon(t){if(!t)return '';if(t.includes('Tomar foto'))return 'Camara';if(t.includes('Grabar video'))return 'Video';if(t.includes('galería'))return 'Galeria';if(t.startsWith('Continuar'))return 'Continuar';if(t==='Atrás'||t==='Volver')return 'Atras';if(t.includes('Enviar reporte'))return 'Enviar';if(t.includes('Enviar correo'))return 'Correo';if(t.includes('Guardar'))return 'Guardar';if(t.includes('Actualizar')||t.includes('Reintentar'))return 'Actualizar';if(t.includes('Reportar incidente'))return 'Nueva alerta';if(t==='Quitar')return 'Quitar';if(t==='Editar')return 'Editar';if(t.includes('administrador')||t.includes('corporativa'))return 'Escudo';if(t.includes('colaborador'))return 'Persona';if(t.includes('expediente'))return 'Seguimiento';if(t.includes('gráfica'))return 'Dashboard';return ''}
-function select(opts){let s=el('select');for(let v of opts){let o=el('option',v);o.value=v;s.append(o)}return s}function field(parent,label,input){let w=el('div');w.append(el('label',label),input);parent.append(w);return w}function section(t){let s=el('section');s.append(el('h2',t));$('view').append(s);return s}async function refresh(){D=await api('data');$('identity').textContent=D.u.email+' · '+D.u.role;await restoreOffline();serverState='online';render();void checkConnection(true)}function render(){let n=$('nav');n.replaceChildren();let tabs=['Inicio',...D.u.views];if(D.u.owner)tabs.push('Auditoría');if(!tabs.includes(tab))tab='Inicio';$('account').hidden=false;$('account').textContent=preview?'Cambiar perfil':'Cuenta';$('account').onclick=()=>{if(preview){draft={};pictures=[];step=0;pendingEvidence=null;login()}else{msg('Sesión verificada por Google Workspace. Para cambiar de cuenta, cierra esta pestaña e inicia sesión con otra cuenta corporativa.')}};tabs.forEach(t=>{let b=button('',()=>go(t));b.append(icon(t),el('span',t));if(t===tab)b.className='active';n.append(b)});$('view').replaceChildren();if(tab==='Inicio')home();if(tab==='Dashboard')dashboard();if(tab==='Nueva alerta')newAlert();if(tab==='Seguimiento')listing();if(tab==='Usuarios')users();if(tab==='Auditoría'&&D.u.owner)void renderAudit();if(!preview){void saveOfflineDraft();void showOfflineNotice()}}
-const KPI_LABELS=['Total accidentes','Con días perdidos','Sin días perdidos','Días de incapacidad','Accidentes incapacitantes','Fecha del último accidente','Días transcurridos sin accidentes'];const CHART_LABELS=['Accidentes por mes · año seleccionado vs anterior','Accidentes por departamento','Accidentes por turno','Clasificación de accidentes','Accidentes por antigüedad','Accidentes por día de la semana'];async function historical(){let s=section('Dashboard de seguridad industrial');s.append(el('small','Accidentabilidad · días perdidos · tendencia histórica'));let content=el('div');s.append(content);function draw(d){content.replaceChildren();let filters=el('div',undefined,'sourcefilters');['Año','Mes','Semana','Departamento'].forEach((k,i)=>filters.append(el('span',k+': '+(d.filters[i]||'—'))));content.append(filters);let cards=el('div',undefined,'cards');d.kpis.forEach(k=>{let c=el('div',undefined,'kpi');let kl=el('small',k.label,'field-label');kl.prepend(icon(k.label.includes('Fecha')?'Calendario':k.label.includes('Días')?'Reloj':'Accidente'));c.append(kl,el('strong',k.value||'—'));cards.append(c)});content.append(cards);let grid=el('div',undefined,'chartgrid');d.charts.forEach(c=>{let tile=el('div',undefined,'charttile');tile.append(el('h3',c.title));if(preview)tile.append(el('div','Datos de Sheets pendientes de conexión','empty'));else{let load=button('Ver gráfica',async()=>{let img=el('img');img.alt=c.title;img.src=await api('historicChart',c.i);tile.append(img);load.remove()});tile.append(load)}grid.append(tile)});content.append(grid)}if(preview){draw({filters:[],kpis:KPI_LABELS.map(label=>({label,value:'—'})),charts:CHART_LABELS.map(title=>({title}))});return}content.append(el('p','Consultando Sheets…'));try{draw(await api('historicDashboard'));s.append(button('Actualizar desde Sheets',()=>go('Dashboard')))}catch(e){content.replaceChildren(el('div',e.message||String(e),'empty'))}}
-function dashboard(){if(!D.u.views.includes('Dashboard'))return;historical();let s=section('Seguimiento de alertas de la app');if(preview){s.append(el('div','Sin datos conectados.','empty'));return}let f=el('div',undefined,'fields'),a=select(['Todas las áreas',...D.areas]),st=select(['Todos los estatus','Abierto','En proceso','Cerrado']),month=el('input');month.type='month';field(f,'Área',a);field(f,'Estatus',st);field(f,'Mes del evento',month);s.append(f);let p=el('div');s.append(p);function draw(){p.replaceChildren();let r=D.summary.filter(x=>(a.selectedIndex===0||x.fields.area===a.value)&&(st.selectedIndex===0||x.status===st.value)&&(!month.value||x.fields.fechaEvento.startsWith(month.value)));let c=el('div',undefined,'cards');[['Total',r.length],...['Abierto','En proceso','Cerrado'].map(k=>[k,r.filter(x=>x.status===k).length]),['Severidad 4–5',r.filter(x=>Number(x.fields.severidad)>=4).length],['% cierre',r.length?Math.round(r.filter(x=>x.status==='Cerrado').length/r.length*100)+'%':'0%']].forEach(([k,v])=>{let b=el('div',undefined,'kpi');b.append(el('small',k),el('strong',String(v)));c.append(b)});p.append(c);for(let [k,l] of [['area','Área'],['evento','Tipo de evento'],['turno','Turno'],['severidad','Severidad'],['fechaEvento','Mes']]){p.append(el('h3',l));let counts={};r.forEach(x=>{let v=x.fields[k]||'Sin dato';if(k==='fechaEvento')v=v.slice(0,7);counts[v]=(counts[v]||0)+1});Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([name,v])=>{p.append(el('div',name+' · '+v));let b=el('div',undefined,'bar');b.style.width=(100*v/Math.max(1,r.length))+'%';p.append(b)})}}[a,st,month].forEach(x=>x.onchange=draw);draw()}
-const icons={Inicio:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>','Nueva alerta':'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',Seguimiento:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/>',Dashboard:'<path d="M4 19V5M4 19h17M8 15v-4M13 15V7M18 15v-7"/>',Usuarios:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/>'};Object.assign(icons,{"Accidente":"<path d=\"M12 22 4 17V6l8-4 8 4v11z\"/><path d=\"M12 7v10M7 12h10\"/>","Incidente":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v6m0 4h.01\"/>","Casi":"<path d=\"M3 18 10 11l4 4 7-9M15 6h6v6\"/>","Condicion":"<path d=\"m12 3 10 18H2zM12 9v4m0 4h.01\"/>","Acto":"<circle cx=\"12\" cy=\"5\" r=\"2\"/><path d=\"m7 22 3-8-2-4 4-3 4 5 5 1M3 12l5-2m4 5 4 7\"/>","Camara":"<path d=\"M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11H2V8a2 2 0 0 1 2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>","Video":"<rect x=\"2\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\"/><path d=\"m16 10 6-4v12l-6-4z\"/>","Galeria":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"m3 17 5-5 4 4 4-6 5 7\"/>","Actualizar":"<path d=\"M20 10a8 8 0 0 0-14-5L3 8m0-5v5h5m-4 6a8 8 0 0 0 14 5l3-3m0 5v-5h-5\"/>","Escudo":"<path d=\"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z\"/><path d=\"m9 12 2 2 4-5\"/>","Persona":"<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 21v-2a8 8 0 0 1 16 0v2\"/>","Calendario":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 10h18\"/>","Reloj":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6v6l4 2\"/>","Lugar":"<path d=\"M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z\"/><circle cx=\"12\" cy=\"10\" r=\"2\"/>","Hechos":"<path d=\"M5 3h10l4 4v14H5zM9 11h6m-6 4h6\"/>","Enviar":"<path d=\"m3 3 19 9-19 9 4-9zm4 9h15\"/>","Continuar":"<path d=\"M4 12h16m-6-6 6 6-6 6\"/>","Atras":"<path d=\"M20 12H4m6-6-6 6 6 6\"/>","Quitar":"<path d=\"M4 7h16m-10 4v6m4-6v6M8 7V4h8v3m2 0-1 14H7L6 7\"/>","Guardar":"<path d=\"M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7\"/>","Correo":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"m3 7 9 7 9-7\"/>","Editar":"<path d=\"m15 4 5 5M4 20l1-5L17 3l4 4L9 19z\"/>","Correcto":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>","Pendiente":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>"});function icon(t){let e=el('span',undefined,'svg-icon');e.setAttribute('aria-hidden','true');e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(icons[t]||icons.Inicio)+'</svg>';return e}function go(t){tab=t;render();window.scrollTo(0,0)}function home(){let hero=el('div',undefined,'hero');hero.append(el('div','PREVENCIÓN · SEGURIDAD E HIGIENE','eyebrow'),el('h2','Cada reporte cuenta.'),el('p','Identifica riesgos, reporta incidentes y da seguimiento a las acciones correctivas.'));if(D.u.views.includes('Nueva alerta'))hero.append(button('Reportar incidente',()=>go('Nueva alerta')));$('view').append(hero);let q=el('div',undefined,'quick');for(let [t,l] of [['Nueva alerta','Captura guiada'],['Seguimiento','Consulta expedientes'],['Dashboard','Indicadores de seguridad'],['Usuarios','Administrar accesos']]){if(!D.u.views.includes(t))continue;let b=button('',()=>go(t));b.append(icon(t),el('strong',t),el('small',l));q.append(b)}$('view').append(q);if(!D.u.views.includes('Dashboard'))return;let s=section('Resumen de alertas'),c=el('div',undefined,'cards');for(let t of ['Abierto','En proceso','Cerrado']){let k=el('div',undefined,'kpi');k.append(el('small',t),el('strong',preview?'—':String(D.summary.filter(a=>a.status===t).length)));c.append(k)}s.append(c);if(preview)s.append(el('small','Los indicadores reales se mostrarán al conectar Google Sheets.'))}
-function applicable_(k,d){const e=d.evento,acc=e==='ACCIDENTE DE TRABAJO',incident=e==='INCIDENTE SIN LESIÓN'||e==='CASI ACCIDENTE',act=e==='ACTO INSEGURO',condition=e==='CONDICIÓN INSEGURA',known=acc||incident||act||condition;if(k==='evento')return true;if(!known)return false;if(['fechaReporte','horaReporte','aviso'].includes(k))return false;if(['lesion','clasificacion','traslado'].includes(k))return acc;if(k==='parte')return acc&&Array.isArray(d.lesion)&&d.lesion.some(x=>!['NO PRESENTA LESIÓN','POR DETERMINAR'].includes(x));if(k==='severidad')return acc||incident;if(['trabajador','puesto','epp'].includes(k))return !condition;if(k==='como')return acc||incident;if(k==='actividad')return !condition;return true}
-function required_(f,d){if(!applicable_(f[0],d))return false;if(['trabajador','puesto'].includes(f[0]))return d.evento==='ACCIDENTE DE TRABAJO';if(f[0]==='clasificacion')return !((d.lesion||[]).includes('NO PRESENTA LESIÓN'));return f[3]!==false}
-function selectedValid_(k,v){if(!Array.isArray(v))return true;const exclusive=k==='lesion'?['NO PRESENTA LESIÓN','POR DETERMINAR']:k==='epp'?['Ninguno']:[];return !v.some(x=>exclusive.includes(x))||v.length===1}
-
-let draft={},step=0,pictures=[],pendingEvidence=null;
-const EVENTS=[['ACCIDENTE DE TRABAJO','Accidente','Evento laboral con lesión o afectación.'],['INCIDENTE SIN LESIÓN','Incidente','Ocurrió un evento sin lesión.'],['CASI ACCIDENTE','Casi','Pudo causar daño, pero se evitó.'],['CONDICIÓN INSEGURA','Condicion','Riesgo presente en un área, instalación o equipo.'],['ACTO INSEGURO','Acto','Conducta o práctica que genera un riesgo.']];
-const mediaTypes=['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime','video/3gpp'];
-function groupsFor(){let base=[['Tipo','Tipo de reporte',['evento']],['Lugar','¿Dónde y cuándo?',['fechaEvento','horaEvento','area','turno','supervisor']],['Personas','Personas y aviso',['trabajador','puesto','avisoNombre','avisoPuesto','testigos']],['Hechos','Describe el evento',['actividad','que','como','objeto','acciones']],['Lesión','Información de la lesión',['lesion','clasificacion','parte','traslado']],['Prevención','Riesgos y protección',['severidad','riesgos','eppAdecuado','epp']],['Evidencia','Evidencia y envío',[]]];return base.filter((g,i)=>i===0||i===base.length-1||g[2].some(k=>applicable_(k,draft)))}
-function changeEvent(v){if(draft.evento!==v){let next={evento:v};for(let k of ['fechaEvento','horaEvento','area','turno','supervisor','avisoNombre','avisoPuesto'])if(draft[k])next[k]=draft[k];draft=next}step=1;render();window.scrollTo(0,0)}
-function otherSelected(k,v){const vals=Array.isArray(v)?v:[v];return vals.some(x=>typeof x==='string'&&/^otr[oa](?: lesión)?$/i.test(x.trim()))}
-function otherLabel(k){return ({lesion:'Especifica la otra lesión',parte:'Especifica la otra parte del cuerpo',riesgos:'Especifica el otro factor de riesgo'})[k]||'Especifica tu respuesta'}
-function missing(f){let v=draft[f[0]];return applicable_(f[0],draft)&&(required_(f,draft)&&(!v||Array.isArray(v)&&!v.length||typeof v==='string'&&!v.trim())||otherSelected(f[0],v)&&!String(draft[f[0]+'Otro']||'').trim())}
-function mediaPicker(parent,files,onChange,max=5){let box=el('div',undefined,'upload'),buttons=el('div',undefined,'media-buttons'),p=el('div',undefined,'photos');box.append(el('h3','Fotos y videos'),el('p','Hasta '+max+' archivos · máximo 10 MB por archivo. Video corto en MP4, MOV o WebM.'));let urls=[];function thumbs(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];p.replaceChildren();files.forEach((f,i)=>{let w=el('div',undefined,'media-preview'),im=el(f.type.startsWith('video/')?'video':'img');let url=URL.createObjectURL(f);urls.push(url);im.src=url;if(im.tagName==='VIDEO'){im.controls=true;im.preload='metadata';im.playsInline=true}else im.alt=f.name;w.append(im,el('small',f.name),button('Quitar',()=>{files.splice(i,1);thumbs();onChange()}));p.append(w)})}for(let [title,accept,capture,multiple] of [['Tomar foto','image/*','environment',false],['Grabar video','video/*','environment',false],['Elegir de galería','image/*,video/*','',true]]){let input=el('input');input.type='file';input.accept=accept;input.hidden=true;if(capture)input.setAttribute('capture',capture);input.multiple=multiple;input.onchange=()=>{let add=[...input.files];input.value='';if(files.length+add.length>max||add.some(f=>f.size>10485760||!mediaTypes.includes(f.type))){msg('Revisa el formato, el límite de archivos y el tamaño de 10 MB.');return}files.push(...add);thumbs();onChange()};buttons.append(button(title,()=>input.click()),input)}box.append(buttons,p);thumbs();parent.append(box)}
-function newAlert(){let s=section('Nueva alerta');if(pendingEvidence){let state=pendingEvidence;s.append(el('h3','Reporte guardado'),el('p','Folio: '+state.id),el('p','Quedan '+state.files.length+' archivos pendientes. Puedes reintentar sin duplicar el reporte.'),button('Reintentar evidencias',()=>finishEvidence()),button('Continuar sin estos archivos',()=>{pendingEvidence=null;go(D.u.views.includes('Seguimiento')?'Seguimiento':'Inicio')}));return}let groups=groupsFor();step=Math.min(step,groups.length-1);let current=groups[step],last=step===groups.length-1,head=el('div',undefined,'stephead');head.append(el('small',step===0?'EMPEZAR':'PASO '+(step+1)+' DE '+groups.length),el('small',step===0?'Selecciona una opción':Math.round((step+1)/groups.length*100)+'%'));s.append(head);let track=el('div',undefined,'track'),fill=el('i');fill.style.width=(step===0?12:(step+1)/groups.length*100)+'%';track.append(fill);let heading=el('h2',current[1],'step-title');heading.prepend(icon(({Tipo:'Escudo',Lugar:'Lugar',Personas:'Persona',Hechos:'Hechos',Lesión:'Accidente',Prevención:'Escudo',Evidencia:'Camara'})[current[0]]||'Hechos'));s.append(track,heading);if(step===0){s.append(el('p','Elige el tipo de evento. Solo te pediremos la información necesaria.'));let cards=el('div',undefined,'event-cards');for(let [v,i,desc] of EVENTS){let b=button('',()=>changeEvent(v));b.className='event-card'+(draft.evento===v?' chosen':'');let content=el('div');content.append(el('strong',v),el('small',desc));let badge=el('span',undefined,'event-icon event-'+i);badge.append(icon(i));b.append(badge,content,el('span','›','chevron'));cards.append(b)}s.append(cards);return}
-let chip=el('div',draft.evento,'event-chip');s.append(chip);let steps=el('div',undefined,'steps');groups.forEach((g,i)=>steps.append(el('span',g[0],i===step?'current':'')));s.append(steps);let form=el('form'),g=el('div',undefined,'fields');form.onsubmit=e=>e.preventDefault();form.append(g);s.append(form);let controls={};
-function drawFields(){g.replaceChildren();controls={};for(let k of current[2]){let f=D.fields.find(x=>x[0]===k);if(!f||!applicable_(k,draft))continue;let [_,l,t,req,m]=f,w=el('div'),required=required_(f,draft);let lab=el('label',l+(required?' *':' (opcional)'));let kicon=({fechaEvento:'Calendario',horaEvento:'Reloj',area:'Lugar',turno:'Reloj',supervisor:'Persona',trabajador:'Persona',puesto:'Persona',avisoNombre:'Persona',avisoPuesto:'Persona',testigos:'Usuarios',que:'Hechos',como:'Hechos',acciones:'Correcto',riesgos:'Condicion',epp:'Escudo',eppAdecuado:'Escudo',lesion:'Accidente',parte:'Accidente',traslado:'Accidente'})[k];if(kicon){lab.className='field-label';lab.prepend(icon(kicon))}w.append(lab);if(Array.isArray(t)){let o=el('div',undefined,'opts');controls[k]=[];t.forEach(v=>{let lb=el('label'),i=el('input');i.type=m==='multi'?'checkbox':'radio';i.name=k;i.value=v;i.checked=m==='multi'?(draft[k]||[]).includes(v):draft[k]===v;i.onchange=()=>{if(m==='multi'){let values=controls[k].filter(x=>x.checked).map(x=>x.value);const ex=k==='lesion'?['NO PRESENTA LESIÓN','POR DETERMINAR']:k==='epp'?['Ninguno']:[];if(i.checked&&ex.includes(v))values=[v];else if(i.checked)values=values.filter(x=>!ex.includes(x));draft[k]=values;controls[k].forEach(x=>x.checked=values.includes(x.value));if(k==='lesion'){if(!applicable_('parte',draft))delete draft.parte;drawFields()}}else draft[k]=v};controls[k].push(i);lb.append(i,document.createTextNode(v));o.append(lb)});w.append(o);w.className='wide';if(t.some(v=>otherSelected(k,v))){let detail=el('div');detail.style.marginTop='10px';let x=el('textarea');x.maxLength=500;x.placeholder='Escribe aquí…';x.value=draft[k+'Otro']||'';x.oninput=()=>draft[k+'Otro']=x.value;detail.append(el('label',otherLabel(k)+' *'),x);w.append(detail);let sync=()=>{let show=otherSelected(k,draft[k]);detail.hidden=!show;x.required=show;if(!show){delete draft[k+'Otro'];x.value=''}};controls[k].forEach(i=>i.addEventListener('change',sync));sync()}}else{let i;if(t==='area'&&!preview)i=select(['',...D.areas]);else{i=el(t==='textarea'?'textarea':'input');if(t!=='textarea')i.type=t==='area'?'text':t;if(t==='area')i.placeholder='Área de ejemplo (catálogo pendiente)'}i.value=draft[k]||'';i.required=required;i.oninput=()=>draft[k]=i.value;i.onchange=()=>draft[k]=i.value;controls[k]=i;w.append(i);if(t==='textarea')w.className='wide'}g.append(w)}}
-if(!last)drawFields();else{mediaPicker(g,pictures,()=>{void saveOfflineDraft()});let r=el('div',undefined,'wide');r.append(el('h3','Resumen del reporte'));for(let f of D.fields){let [k,l]=f;if(!applicable_(k,draft)||!draft[k]||Array.isArray(draft[k])&&!draft[k].length)continue;r.append(el('small',l),el('p',Array.isArray(draft[k])?draft[k].join(', '):draft[k]));if(otherSelected(k,draft[k]))r.append(el('small',otherLabel(k)),el('p',draft[k+'Otro']||'—'))}r.append(el('small','La fecha y hora del reporte se registran automáticamente al enviar.'));g.append(r)}let a=el('div',undefined,'actions'),back=button('Atrás',()=>{step--;render();window.scrollTo(0,0)});back.className='secondary';a.append(back);if(!last)a.append(button('Continuar',()=>{if(!form.reportValidity())return;for(let k of current[2]){let f=D.fields.find(x=>x[0]===k);if(f&&missing(f)){msg('Completa: '+f[1]);return}}step++;render();window.scrollTo(0,0)}));else{let b=button(preview?'Envío no conectado':'Enviar reporte',async()=>{for(let f of D.fields)if(missing(f))throw Error('Completa: '+f[1]);let clean={};for(let f of D.fields)if(applicable_(f[0],draft)&&draft[f[0]]!==undefined){clean[f[0]]=draft[f[0]];if(otherSelected(f[0],draft[f[0]]))clean[f[0]+'Otro']=String(draft[f[0]+'Otro']||'').trim()}await queueAlert(clean)});b.disabled=preview;a.append(b)}form.append(a);s.append(el('small','Los borradores y las evidencias se guardan en este navegador del equipo autorizado. Al recuperar conexión, los envíos pendientes se sincronizan. No borres los datos del sitio mientras haya pendientes.'))}
-async function finishEvidence(){let p=pendingEvidence;if(!p)return;try{while(p.files.length){await sendPhoto(p.id,p.files[0]);p.files.shift()}pendingEvidence=null;tab=D.u.views.includes('Seguimiento')?'Seguimiento':'Inicio';await refresh();msg('Reporte registrado correctamente: '+p.id)}catch(e){tab='Nueva alerta';render();msg('El reporte ya está guardado. Evidencia pendiente: '+(e.message||String(e)))}}
-async function sendPhoto(id,f){let base64=await new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});return api('upload',id,{name:f.name,type:f.type,base64})}
-function listing(){let s=section('Seguimiento de alertas');if(preview||!D.alerts.length){let e=el('div',preview?'Sin conexión a la base de datos.':'No hay alertas registradas.','empty');e.prepend(icon('Seguimiento'));s.append(e);return}let q=el('input');q.placeholder='Buscar folio, área, evento o responsable';let st=select(['Todos','Abierto','En proceso','Cerrado']);s.append(q,st);let p=el('div');s.append(p);function draw(){p.replaceChildren();D.alerts.filter(a=>(st.selectedIndex===0||a.status===st.value)&&[a.id,a.fields.area,a.fields.evento,a.owners].join(' ').toLowerCase().includes(q.value.toLowerCase())).forEach(a=>{let b=el('div',undefined,'entry');b.append(el('h3',a.fields.evento+' · '+a.fields.area),el('span',a.status,'status '+a.status),el('p',a.id+' | Severidad '+a.fields.severidad),el('p','Responsables: '+(a.owners||'Sin asignar')),button('Ver expediente',()=>openAlert(a)));p.append(b)})}q.oninput=st.onchange=draw;draw()}
-async function openAlert(a){$('view').replaceChildren();let s=section(a.id),d=await api('detail',a.id);s.append(button('Volver',render));if(D.u.owner){let del=button('Eliminar alerta',async()=>{const reason=window.prompt('Motivo de eliminación de '+a.id+' (se conserva el expediente para restauración):');if(!reason||!reason.trim())return;if(!window.confirm('¿Retirar esta alerta de las vistas operativas?'))return;await api('deleteAlert',a.id,reason);await refresh();msg('Alerta retirada. Puedes restaurarla desde Auditoría.')});del.className='danger-action';s.append(del)}for(let [k,l] of D.fields){if(a.fields[k]===undefined||a.fields[k]===''||k==='aviso'&&(a.fields.avisoNombre||a.fields.avisoPuesto))continue;s.append(el('label',l),el('p',Array.isArray(a.fields[k])?a.fields[k].join(', '):a.fields[k]));if(a.fields[k+'Otro'])s.append(el('label',otherLabel(k)),el('p',a.fields[k+'Otro']))}s.append(el('h3','Evidencias'));for(let f of d.photos)s.append(button(f.name,async()=>{let src=await api('photo',a.id,f.id);let im=el(src.startsWith('data:video/')?'video':'img');im.className='evidence';im.src=src;if(im.tagName==='VIDEO'){im.controls=true;im.playsInline=true} s.append(im)}));if(D.u.role!=='Direccion'){let files=[];let remaining=Math.max(0,5-d.photos.length);if(remaining){mediaPicker(s,files,()=>{},remaining);s.append(button('Guardar evidencias',async()=>{if(!files.length)throw Error('Selecciona evidencia');while(files.length){await sendPhoto(a.id,files[0]);files.shift()}await openAlert(a)}))}else s.append(el('small','Límite de evidencias alcanzado.'))}s.append(el('h3','Historial'));d.history.forEach(r=>s.append(el('p',r.slice(1).join(' · '))));let manager=['Admin','Seguridad'].includes(D.u.role);if(manager||D.u.role==='Responsable'&&a.owners.split(',').includes(D.u.email)){let status=select(manager?['Abierto','En proceso','Cerrado']:['Abierto','En proceso']);status.value=a.status;let owners=el('input');owners.value=a.owners;owners.disabled=!manager;let due=el('input');due.type='date';due.value=a.due;due.disabled=!manager;let note=el('textarea');field(s,'Estatus',status);if(manager){let sel=el('select');sel.multiple=true;D.users.filter(r=>r[3].toLowerCase()==='true').forEach(r=>{let o=el('option',r[1]+' · '+r[0]);o.value=r[0];o.selected=a.owners.split(',').includes(r[0]);sel.append(o)});sel.onchange=()=>owners.value=[...sel.selectedOptions].map(o=>o.value).join(',');field(s,'Responsables (selección múltiple)',sel)}field(s,'Fecha compromiso',due);field(s,'Acción correctiva / comentario',note);s.append(button('Guardar seguimiento',async()=>{await api('updateAlert',a.id,status.value,owners.value,due.value,note.value,d.version);await refresh()}))}if(manager){let emails=el('input');emails.placeholder='correos autorizados separados por coma';field(s,'Destinatarios de correo',emails);s.append(button('Enviar correo',async()=>{await api('notify',a.id,emails.value);msg('Correo enviado')}));let link=el('a','Compartir por WhatsApp');link.href='https://wa.me/?text='+encodeURIComponent('Alerta de seguridad OLEOLAB: '+a.id+' | '+a.status+' | Consulte el sistema interno.');link.target='_blank';link.rel='noopener';s.append(document.createElement('br'),link)}}
-function users(){if(D.u.role!=='Admin')return;let s=section('Administración de usuarios');s.append(el('small',preview?'Vista de demostración. Los cambios no se guardan.':'Control de accesos por usuario y rol.'));let expectedUser=null;let email=el('input'),name=el('input'),role=select(['Colaborador','Responsable','Seguridad','Direccion','Admin']),active=el('input');active.type='checkbox';active.checked=true;email.type='email';email.placeholder='usuario@oleolab.mx';name.placeholder='Nombre completo';let f=el('div',undefined,'fields');field(f,'Correo corporativo',email);field(f,'Nombre',name);field(f,'Perfil',role);let lb=el('label');lb.append(active,document.createTextNode(' Usuario activo'));f.append(lb);s.append(f,el('h3','Vistas autorizadas'));let perms=el('div',undefined,'perm-grid'),checks={};for(let k of ['Nueva alerta','Seguimiento','Dashboard','Usuarios']){let l=el('label'),x=el('input');x.type='checkbox';checks[k]=x;l.append(x,document.createTextNode(k));perms.append(l)}s.append(perms);function setPerm(list){for(let [k,x] of Object.entries(checks)){x.disabled=role.value==='Admin'||k==='Usuarios'||role.value==='Direccion'&&k==='Nueva alerta';x.checked=role.value==='Admin'||!x.disabled&&list.includes(k)}}role.onchange=()=>setPerm(({Colaborador:['Nueva alerta'],Responsable:['Nueva alerta','Seguimiento'],Seguridad:['Nueva alerta','Seguimiento','Dashboard'],Direccion:['Dashboard'],Admin:[]})[role.value]);role.onchange();let save=button('Guardar usuario y permisos',async()=>{const row=await api('saveUser',email.value,name.value,role.value,active.checked,Object.keys(checks).filter(k=>checks[k].checked),expectedUser);const ix=D.users.findIndex(r=>r[0].toLowerCase()===row[0].toLowerCase());if(ix<0)D.users.push(row);else D.users[ix]=row;render();msg('Usuario guardado correctamente')});save.disabled=preview;s.append(save,button('Nuevo usuario',()=>render()),button('Actualizar lista',async()=>{await refresh()}));let l=section('Usuarios registrados');if(preview)l.append(el('div','La lista real se mostrará al iniciar sesión corporativa.','empty'));else D.users.forEach(r=>{let row=el('div',undefined,'user-row'),i=el('div');i.append(el('strong',r[1]),el('p',r[0]+' · '+r[2]+' · '+(r[3].toLowerCase()==='true'?'Activo':'Inactivo')),el('p',r[4]||'Sin vistas'));row.append(i);if(r[0].toLowerCase()!=='roberto.digital@oleolab.mx'&&r[0].toLowerCase()!==D.u.email.toLowerCase())row.append(button('Editar',()=>{expectedUser=JSON.stringify(r);email.value=r[0];email.readOnly=true;name.value=r[1];role.value=r[2];active.checked=r[3].toLowerCase()==='true';setPerm((r[4]||'').split(','));window.scrollTo(0,0)}));else row.append(el('small','Cuenta protegida'));l.append(row)})}
-function startPreview(role){D={u:{email:'Demostración',role,views:role==='Admin'?['Nueva alerta','Seguimiento','Dashboard','Usuarios']:['Nueva alerta']},fields:[["fechaEvento","¿Cuándo ocurrió? · Fecha","date"],["horaEvento","Hora aproximada del evento","time"],["fechaReporte","Fecha del reporte (automática)","date"],["horaReporte","Hora del reporte (automática)","time"],["area","Área o departamento","area"],["turno","Turno del evento",["MAÑANA","TARDE","NOCHE"]],["trabajador","Nombre de la persona involucrada","text"],["puesto","Puesto de la persona involucrada","text"],["supervisor","Supervisor del área","text"],["evento","¿Qué deseas reportar?",["ACCIDENTE DE TRABAJO","INCIDENTE SIN LESIÓN","CASI ACCIDENTE","CONDICIÓN INSEGURA","ACTO INSEGURO"]],["lesion","¿Qué lesiones presenta?",["GOLPE O MORETÓN","CORTADURA O HERIDA","RASPADURA O RASGUÑO","QUEMADURA","TORCEDURA (ESGUINCE)","DOLOR O LESIÓN MUSCULAR","FRACTURA (HUESO ROTO)","HINCHAZÓN","APLASTAMIENTO O ATRAPAMIENTO","LESIÓN EN LA CABEZA","SANGRADO","AFECTACIÓN EMOCIONAL (CRISIS DE PANICO O SUSTO INTENSO)","OTRA LESIÓN","NO PRESENTA LESIÓN","POR DETERMINAR"],true,"multi"],["clasificacion","Clasificación inicial de la lesión",["LESIÓN LEVE","REQUIERE VALORACIÓN MEDICA","CON INCAPACIDAD","POR DETERMINAR"]],["actividad","¿Qué actividad se realizaba?","textarea"],["que","Describe lo ocurrido o el riesgo observado","textarea"],["como","¿Cómo ocurrió?","textarea"],["objeto","Equipo, herramienta u objeto involucrado","textarea",false],["parte","¿Qué partes del cuerpo resultaron lesionadas?",["CABEZA O ROSTRO","OJOS","CUELLO","ESPALDA","PECHO O ABDOMEN","BRAZO U HOMBRO","MANOS O DEDOS","PIERNA O RODILLA","PIE O TOBILLO","OTRA"],true,"multi"],["testigos","Nombre de los testigos, si los hubo","text",false],["acciones","¿Qué acciones inmediatas se tomaron?","textarea"],["eppAdecuado","¿El área cuenta con EPP adecuado?",["Sí","No","Parcialmente"],false],["severidad","Severidad preliminar del evento (1 baja – 5 crítica)",["1","2","3","4","5"]],["riesgos","¿Qué factores de riesgo identificaste?",["Falta de orden y limpieza","Herramienta o equipo defectuoso","Falta de capacitación o procedimiento","Distracción o error humano","Incumplimiento de normas de seguridad","Fatiga o exceso de horas laborales","Otro"],false,"multi"],["epp","¿Qué EPP utilizaba la persona?",["Casco de seguridad","Lentes o goggles de protección","Calzado industrial","Guantes de protección","Protección auditiva","Arnés de seguridad","Ninguno"],false,"multi"],["traslado","¿Se requirió traslado a un centro médico?",["Sí","No"]],["avisoNombre","¿A quién se informó? · Nombre","text",false],["avisoPuesto","Puesto de la persona informada","text",false],["aviso","Persona informada (registro anterior)","text",false]],areas:[],users:[],alerts:[],summary:[]};$('identity').textContent='Demostración · '+role;tab='Inicio';render();msg('Modo demostración. No introduzcas datos reales.')}function login(){D=null;$('nav').replaceChildren();$('view').replaceChildren();$('account').hidden=true;$('identity').textContent='Acceso corporativo';msg('');let s=section('Bienvenido a Seguridad');s.className='welcome';let mark=el('div',undefined,'login-mark');mark.append(icon('Escudo'));s.prepend(mark);s.append(el('div','OLEOLAB · ACCESO CORPORATIVO','role-chip'),el('p','Reporta incidentes y protege a tu equipo.'),el('small',preview?'El acceso seguro requiere el despliegue privado de Google Workspace. Esta página pública solo permite explorar la interfaz.':'Tu identidad se verifica con tu cuenta de Google Workspace. No se guardan contraseñas en la aplicación.'));if(preview){s.append(button('Explorar como colaborador',()=>startPreview('Colaborador')));let admin=button('Explorar como administrador',()=>startPreview('Admin'));admin.className='secondary';s.append(admin)}else{s.append(button('Entrar con mi cuenta corporativa',async()=>{await refresh()}))}}function safeToUpdate(){return activeActions===0&&!pendingEvidence&&!pictures.length&&!Object.keys(draft).length&&(!D||tab==='Inicio')}
-function applyUpdate(){if(!nextRelease)return;if(!safeToUpdate()){let confirmed=window.confirm('Hay una vista abierta o una captura sin guardar. ¿Actualizar y descartar los cambios?');if(!confirmed||activeActions||pendingEvidence)return}window.location.replace(new URL(nextRelease.path,window.location.href).href)}
-function showUpdate(){if(!nextRelease)return;const n=$('updateNotice');n.hidden=false;n.replaceChildren();const t=el('span','Nueva versión disponible · '+nextRelease.version);n.append(icon('Actualizar'),t);let b=el('button','Actualizar');b.type='button';b.onclick=applyUpdate;n.append(b);if(safeToUpdate())window.location.replace(new URL(nextRelease.path,window.location.href).href)}
-async function checkUpdate(manual=false){if(!preview){if(manual)msg('Versión '+APP_VERSION+' · La actualización de Apps Script depende del despliegue de TI.');return}if(checking)return;checking=true;try{const url=new URL('version.json',window.location.href);url.searchParams.set('_',Date.now().toString());const res=await fetch(url,{cache:'no-store',credentials:'same-origin'});if(!res.ok)throw Error('HTTP '+res.status);const v=await res.json();if(!Number.isSafeInteger(v.build)||typeof v.version!=='string'||!/^app-v[0-9]+\.[0-9]+\.[0-9]+\.html$/.test(v.path))throw Error('Versión inválida');if(v.build>APP_BUILD){nextRelease=v;showUpdate()}else if(manual)msg('Estás en la última versión disponible: '+APP_VERSION)}catch(e){if(manual)msg('No fue posible consultar la versión publicada. Revisa la conexión.')}finally{checking=false}}
-function initUpdate(){const b=$('update');b.replaceChildren(icon('Actualizar'),el('span','v'+APP_VERSION));b.onclick=()=>checkUpdate(true);if(preview){checkUpdate();window.addEventListener('pageshow',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(()=>{if(!document.hidden)checkUpdate()},60000)}}
-// Borrador y cola persistente por cuenta corporativa (solo despliegue privado).
-let offlineOwner='', offlineDBPromise=null, offlineReady=false, offlineError='', syncing=false, submitting=false;
-let pendingWrites=0, writeChain=Promise.resolve(), queueIssue='';
-function openOfflineDB(){
-  if(!offlineDBPromise) offlineDBPromise=new Promise((resolve,reject)=>{
-    const req=indexedDB.open('oleolab-seguridad-offline-v1',1);
-    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('work'))db.createObjectStore('work',{keyPath:'key'});};
-    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('Almacenamiento no disponible'));req.onblocked=()=>reject(Error('Cierra otras pestañas de Seguridad'));
-  }).catch(e=>{offlineDBPromise=null;throw e});
-  return offlineDBPromise;
-}
-async function offlineTransaction(mode,action){
-  const db=await openOfflineDB();
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction('work',mode);const store=tx.objectStore('work');let request;
-    try{request=action(store)}catch(e){tx.abort();reject(e);return}
-    tx.oncomplete=()=>resolve(request&&request.result);
-    tx.onerror=tx.onabort=()=>reject(tx.error||Error('No se pudo guardar en el dispositivo'));
-  });
-}
-const localGet=key=>offlineTransaction('readonly',s=>s.get(key));
-const localPut=value=>offlineTransaction('readwrite',s=>s.put(value));
-const localDelete=key=>offlineTransaction('readwrite',s=>s.delete(key));
-async function localQueue(){
-  const owner=offlineOwner;
-  if(!owner)return [];
-  return (await offlineTransaction('readonly',s=>s.getAll())).filter(r=>r.owner===owner&&r.kind==='alert').sort((a,b)=>a.capturedAt.localeCompare(b.capturedAt));
-}
-function localDraftKey(){return offlineOwner+'|draft'}
-async function restoreOffline(){
-  if(preview||!D||!D.u)return;
-  const owner=D.u.email.toLowerCase();
-  if(offlineOwner===owner&&offlineReady)return;
-  offlineOwner=owner;offlineReady=false;draft={};step=0;pictures=[];
-  try{
-    const saved=await localGet(localDraftKey());
-    if(saved&&D.u.views.includes('Nueva alerta')){draft=saved.draft||{};step=saved.step||0;pictures=saved.files||[];}
-    offlineReady=true;offlineError='';
-  }catch(e){offlineError='El navegador bloqueó el guardado local: '+(e.message||String(e));}
-}
-function saveOfflineDraft(){
-  if(preview||!offlineReady||!D||!D.u.views.includes('Nueva alerta')||submitting)return Promise.resolve();
-  const key=localDraftKey(), value={key,owner:offlineOwner,kind:'draft',draft:JSON.parse(JSON.stringify(draft)),step,files:pictures.slice()};
-  pendingWrites++;
-  const work=writeChain.catch(()=>{}).then(()=>Object.keys(value.draft).length||value.files.length?localPut(value):localDelete(key));
-  writeChain=work;
-  return work.then(()=>{offlineError=''},e=>{offlineError='No se pudo guardar el borrador: '+(e.message||String(e));}).finally(()=>{pendingWrites--;void showOfflineNotice()});
-}
-function rpcOffline(name,...args){
-  return new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error('Tiempo de espera agotado; se reintentará sin duplicar.')),45000);
-    api(name,...args).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)});
-  });
-}
-let serverState='checking', probeRunning=false, probeEpoch=0, lastPulse=0;
-let sessionKey=null, queueCount=0;
-function drawConnection(){
-  const box=$('offlineNotice');if(!box||preview||!offlineOwner)return;
-  const state=serverState==='offline'?'offline':syncing||serverState==='checking'?'checking':'online';
-  box.hidden=false;box.className=state;box.replaceChildren();
-  const dot=el('span',undefined,'dot');dot.setAttribute('aria-hidden','true');
-  const label=state==='offline'?'Sin conexión':syncing?'Sincronizando':state==='checking'?'Verificando':'En línea';
-  box.append(dot,el('strong',label+(queueCount?' · '+queueCount+' pendiente(s)':'')));
-  box.title=offlineError||queueIssue||(state==='offline'?'Servidor no disponible. Conserva la pestaña abierta.':'Estado verificado contra Apps Script');
-  if(queueCount||offlineError||queueIssue||state==='offline'){
-    const retry=button('↻',()=>checkConnection(true));retry.title='Reintentar conexión y sincronización';retry.setAttribute('aria-label','Reintentar conexión');retry.disabled=probeRunning||syncing;box.append(retry);
-  }
-}
-async function showOfflineNotice(){
-  if(preview||!offlineOwner)return;
-  try{if(offlineReady){const prefix=offlineOwner+'|';queueCount=(await offlineTransaction('readonly',s=>s.getAllKeys())).filter(k=>typeof k==='string'&&k.startsWith(prefix)&&k!==localDraftKey()).length}}catch(e){offlineError='No se pudo leer la cola local: '+(e.message||String(e))}
-  drawConnection();
-}
-async function checkConnection(force=false){
-  if(preview||!D||!offlineOwner)return;
-  if(!navigator.onLine){probeEpoch++;probeRunning=false;serverState='offline';sessionKey=null;lastPulse=0;drawConnection();return}
-  if(probeRunning)return;
-  probeRunning=true;const epoch=++probeEpoch;
-  if(force&&serverState!=='online'){serverState='checking';drawConnection()}
-  let timer;
-  try{
-    const ok=await Promise.race([api('pingConnection'),new Promise((_,no)=>{timer=setTimeout(()=>no(Error('Tiempo agotado')),8000)})]);
-    if(epoch!==probeEpoch)return;
-    if(ok!==true||!navigator.onLine)throw Error('Sin respuesta');
-    serverState='online';drawConnection();
-    if(!sessionKey)sessionKey=crypto.randomUUID();
-    if(Date.now()-lastPulse>=120000){
-      lastPulse=Date.now();
-      void api('sessionPulse',sessionKey,navigator.userAgent).catch(()=>{lastPulse=0});
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base target="_top">
+<style>
+    :root {
+      --forest:#0d4a35;
+      --deep:#073728;
+      --green:#087a50;
+      --lime:#a9cf38;
+      --paper:#f4f7f4;
+      --ink:#163129;
+      --line:#dce6e1
     }
-    if(offlineReady)void syncOutbox();
-  }catch(e){if(epoch===probeEpoch){serverState='offline';sessionKey=null;lastPulse=0;drawConnection()}}
-  finally{clearTimeout(timer);if(epoch===probeEpoch){probeRunning=false;drawConnection()}}
-}
-async function queueAlert(clean){
-  if(!offlineReady)throw Error('El almacenamiento local no está disponible. No cierres esta pestaña; permite el almacenamiento y vuelve a iniciar sesión con conexión.');
-  if(submitting)return;
-  submitting=true;
-  try{
-    await writeChain.catch(()=>{});
-    const requestId=crypto.randomUUID();
-    const value={key:offlineOwner+'|'+requestId,owner:offlineOwner,kind:'alert',requestId,capturedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(clean)),id:null,files:pictures.map(f=>({key:crypto.randomUUID(),file:f}))};
-    // Guardar la cola y retirar el borrador en una única transacción.
-    await offlineTransaction('readwrite',s=>{s.put(value);s.delete(localDraftKey())});
-    draft={};step=0;pictures=[];
-    tab=D.u.views.includes('Seguimiento')?'Seguimiento':'Inicio';
-    render();msg('Reporte guardado en el dispositivo. Pendiente de confirmación del servidor.');
-  }finally{submitting=false}
-  await syncOutbox();
-}
-async function uploadQueued(id,item){
-  const base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(item.file)});
-  return rpcOffline('upload',id,{name:item.file.name,type:item.file.type,base64,clientKey:item.key});
-}
-async function syncOutbox(){
-  if(preview||!offlineReady||!navigator.onLine||serverState!=='online'||syncing||!D)return;
-  syncing=true;const owner=offlineOwner;queueIssue='';void showOfflineNotice();
-  let completed=0,lastId='',mailWarning='';
-  async function drain(){
-    for(const item of await localQueue()){
-      if(!navigator.onLine||serverState!=='online'||offlineOwner!==owner)return;
-      if(!item.id){item.id=await rpcOffline('createAlert',item.data,item.requestId,item.capturedAt);await localPut(item)}
-      while(item.files.length){
-        await uploadQueued(item.id,item.files[0]);item.files.shift();await localPut(item);
+    * {
+      box-sizing:border-box
+    }
+    body {
+      margin:0;
+      background:var(--paper);
+      color:var(--ink);
+      font:15px system-ui,sans-serif
+    }
+    header {
+      background:var(--deep);
+      color:white;
+      padding:18px 5%;
+      display:flex;
+      align-items:center;
+      gap:22px;
+      flex-wrap:wrap
+    }
+    header img {
+      width:150px;
+      background:white;
+      padding:8px;
+      border-radius:12px
+    }
+    header h1 {
+      font-size:23px;
+      margin:0
+    }
+    nav {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      padding:16px 5%;
+      background:white;
+      border-bottom:1px solid var(--line)
+    }
+    button {
+      font:inherit;
+      cursor:pointer;
+      background:var(--green);
+      color:white;
+      border:0;
+      padding:11px 16px;
+      border-radius:9px;
+      font-weight:650
+    }
+    nav button {
+      background:#e9f6ef;
+      color:var(--forest)
+    }
+    nav button.active {
+      background:var(--forest);
+      color:white
+    }
+    main {
+      max-width:1200px;
+      margin:auto;
+      padding:24px 20px
+    }
+    section,.panel {
+      background:white;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:22px;
+      margin-bottom:16px;
+      box-shadow:0 8px 25px #0f33270b
+    }
+    h2,h3 {
+      margin-top:0
+    }
+    label {
+      display:block;
+      font-weight:600;
+      margin-bottom:7px
+    }
+    input,textarea,select {
+      font:inherit;
+      border:1px solid #b9cec4;
+      border-radius:8px;
+      padding:10px;
+      width:100%;
+      background:white;
+      color:var(--ink)
+    }
+    textarea {
+      min-height:90px
+    }
+    .fields {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+      gap:20px
+    }
+    .wide {
+      grid-column:1/-1
+    }
+    .opts {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px 18px
+    }
+    .opts label {
+      font-weight:400;
+      display:flex;
+      align-items:center;
+      gap:6px
+    }
+    .opts input {
+      width:auto
+    }
+    .cards {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+      gap:12px
+    }
+    .kpi {
+      padding:18px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#f4f7f4
+    }
+    .kpi strong {
+      font-size:32px;
+      display:block;
+      color:var(--forest)
+    }
+    .bar {
+      height:12px;
+      background:var(--green);
+      border-radius:5px
+    }
+    .entry {
+      border-bottom:1px solid var(--line);
+      padding:14px 0
+    }
+    .status {
+      font-weight:700;
+      padding:5px 10px;
+      border-radius:9px;
+      background:#e9f6ef
+    }
+    .Abierto {
+      background:#faeaea;
+      color:#a43d39
+    }
+    .En {
+      background:#fff5df;
+      color:#92600b
+    }
+    small {
+      color:#65756f
+    }
+    #msg {
+      white-space:pre-wrap;
+      color:#a43d39;
+      padding:8px
+    }
+    a {
+      color:var(--green)
+    }
+    button:disabled {
+      opacity:.5
+    }
+    img.evidence {
+      max-width:100%;
+      max-height:500px
+    }
+    pre {
+      white-space:pre-wrap;
+      font:inherit
+    }
+    footer {
+      padding:20px;
+      text-align:center;
+      color:#65756f
+    }
+</style>
+
+<style>
+    body {
+      background:#f3f6f4
+    }
+    header {
+      position:sticky;
+      top:0;
+      z-index:5;
+      background:#fff;
+      color:#163129;
+      border-bottom:1px solid #dce6e1;
+      padding:12px max(18px,calc((100vw - 1000px)/2));
+      gap:12px;
+      flex-wrap:nowrap
+    }
+    header img {
+      width:112px;
+      background:none;
+      padding:0;
+      border-radius:0
+    }
+    header h1 {
+      font-size:16px;
+      letter-spacing:-.02em
+    }
+    header small {
+      color:#087a50!important;
+      font-size:10px;
+      letter-spacing:.13em;
+      font-weight:800
+    }
+    #identity {
+      font-size:11px;
+      color:#65756f;
+      display:block;
+      overflow-wrap:anywhere
+    }
+    main {
+      max-width:1000px;
+      padding:18px 16px 100px
+    }
+    nav {
+      position:fixed;
+      bottom:0;
+      left:0;
+      right:0;
+      z-index:10;
+      justify-content:center;
+      gap:0;
+      padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+      box-shadow:0 -5px 30px #07372815;
+      border-top:1px solid #dce6e1
+    }
+    nav button {
+      flex:1;
+      max-width:170px;
+      background:transparent;
+      font-size:11px;
+      padding:8px 3px;
+      display:grid;
+      justify-items:center;
+      gap:4px;
+      min-height:55px;
+      color:#65756f
+    }
+    nav button svg {
+      width:23px;
+      height:23px
+    }
+    nav button.active {
+      background:#e9f6ef;
+      color:#087a50
+    }
+    section {
+      padding:20px;
+      border:0;
+      box-shadow:0 5px 24px #0737280a
+    }
+    h2 {
+      font-size:23px;
+      letter-spacing:-.04em
+    }
+    h3 {
+      font-size:17px
+    }
+    footer {
+      display:none
+    }
+    button {
+      min-height:44px
+    }
+    input,select,textarea {
+      min-height:48px;
+      font-size:16px;
+      border-color:#dce6e1;
+      background:#f9fbfa
+    }
+    input:focus,textarea:focus,select:focus {
+      outline:2px solid #087a50;
+      outline-offset:1px
+    }
+    label {
+      font-size:13px;
+      line-height:1.4
+    }
+    #msg:empty {
+      display:none
+    }
+    #msg {
+      background:#fff5df;
+      border-radius:12px;
+      margin-bottom:12px;
+      font-size:13px;
+      color:#785516;
+      padding:12px
+    }
+    .hero {
+      background:linear-gradient(135deg,#073728,#0d4a35 75%,#176d47);
+      color:white;
+      padding:28px;
+      border-radius:24px;
+      position:relative;
+      overflow:hidden
+    }
+    .hero:after {
+      content:'';
+      position:absolute;
+      border:1px solid #a9cf3855;
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      right:-100px;
+      top:-90px;
+      pointer-events:none
+    }
+    .hero h2 {
+      font-size:32px;
+      margin:12px 0;
+      line-height:1.08;
+      max-width:560px
+    }
+    .hero p {
+      color:#d2e6da;
+      max-width:450px
+    }
+    .hero button {
+      background:#a9cf38;
+      color:#073728;
+      margin-top:12px;
+      width:100%;
+      max-width:320px
+    }
+    .eyebrow {
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:.15em;
+      color:#a9cf38
+    }
+    .quick {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+      margin:16px 0
+    }
+    .quick button {
+      background:white;
+      color:#163129;
+      text-align:left;
+      display:grid;
+      gap:8px;
+      padding:18px;
+      border:1px solid #dce6e1;
+      border-radius:18px;
+      min-height:110px
+    }
+    .quick svg {
+      width:26px;
+      height:26px;
+      color:#087a50
+    }
+    .quick small {
+      font-weight:400
+    }
+    .cards {
+      grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+      margin:15px 0
+    }
+    .kpi {
+      background:white;
+      border:1px solid #e2ebe6;
+      min-height:96px
+    }
+    .kpi strong {
+      font-size:29px
+    }
+    .entry {
+      background:#f9fbfa;
+      border:1px solid #e2ebe6;
+      border-radius:14px;
+      padding:15px;
+      margin:12px 0
+    }
+    .stephead {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:12px
+    }
+    .stephead small {
+      font-weight:750;
+      color:#087a50
+    }
+    .track {
+      height:6px;
+      border-radius:10px;
+      background:#e5ede8;
+      margin:12px 0 20px;
+      overflow:hidden
+    }
+    .track i {
+      display:block;
+      height:100%;
+      background:#087a50;
+      border-radius:10px;
+      transition:width .2s
+    }
+    .steps {
+      display:flex;
+      gap:6px;
+      margin-bottom:22px
+    }
+    .steps span {
+      flex:1;
+      text-align:center;
+      font-size:11px;
+      color:#65756f;
+      padding:5px 0;
+      border-radius:8px
+    }
+    .steps .current {
+      background:#e9f6ef;
+      color:#087a50;
+      font-weight:800
+    }
+    .opts {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
+      gap:8px
+    }
+    .opts label {
+      border:1px solid #dce6e1;
+      border-radius:12px;
+      padding:12px;
+      min-height:48px;
+      margin:0;
+      background:#fff;
+      font-size:13px
+    }
+    .opts label:has(input:checked) {
+      border-color:#087a50;
+      background:#e9f6ef;
+      color:#0d4a35
+    }
+    .opts input {
+      accent-color:#087a50;
+      min-height:0;
+      width:18px;
+      height:18px;
+      flex-shrink:0
+    }
+    .actions {
+      display:flex;
+      gap:10px;
+      justify-content:space-between;
+      margin-top:24px
+    }
+    .actions button {
+      flex:1
+    }
+    .secondary {
+      background:#e9f6ef;
+      color:#0d4a35
+    }
+    .upload {
+      padding:18px;
+      border:2px dashed #a9c5b6;
+      border-radius:14px;
+      background:#f4f7f4
+    }
+    .photos {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:12px
+    }
+    .photos img {
+      width:85px;
+      height:85px;
+      object-fit:cover;
+      border-radius:10px
+    }
+    .empty {
+      padding:26px 12px;
+      text-align:center;
+      color:#65756f;
+      background:#f4f7f4;
+      border-radius:14px;
+      margin:14px 0
+    }
+    .empty svg {
+      width:36px;
+      height:36px;
+      display:block;
+      margin:0 auto 10px;
+      color:#087a50
+    }
+    @media(min-width:850px) {
+      nav {
+        top:76px;
+        bottom:auto;
+        position:sticky;
+        justify-content:flex-start;
+        padding:8px max(18px,calc((100vw - 1000px)/2));
+        box-shadow:none
+      }
+      nav button {
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        max-width:160px;
+        font-size:13px
+      }
+      main {
+        padding-bottom:30px
+      }
+      .quick {
+        grid-template-columns:repeat(4,1fr)
+      }
+    }
+    @media(max-width:480px) {
+      section {
+        padding:16px
+      }
+      .hero {
+        padding:22px
+      }
+      .hero h2 {
+        font-size:29px
+      }
+      .fields {
+        gap:15px
+      }
+      .steps span {
+        font-size:10px
+      }
+      .cards {
+        grid-template-columns:repeat(2,1fr)
+      }
+    }
+</style>
+
+<style>
+    header {
+      height:58px;
+      padding:7px 16px;
+      gap:10px;
+      justify-content:space-between
+    }
+    header img {
+      width:106px;
+      max-height:35px;
+      object-fit:contain;
+      filter:brightness(0) saturate(100%) invert(21%) sepia(23%) saturate(1578%) hue-rotate(111deg) brightness(93%) contrast(95%)
+    }
+    header h1 {
+      font-size:13px
+    }
+    header small {
+      display:none
+    }
+    header #identity {
+      font-size:10px;
+      max-width:180px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis
+    }
+    header>div {
+      flex:1;
+      min-width:0
+    }
+    .head-btn {
+      min-height:34px;
+      padding:6px 10px;
+      background:#e9f6ef;
+      color:#0d4a35;
+      font-size:11px;
+      white-space:nowrap
+    }
+    main {
+      padding-top:12px
+    }
+    nav {
+      padding-top:4px;
+      padding-bottom:calc(5px + env(safe-area-inset-bottom))
+    }
+    nav button {
+      min-height:47px;
+      gap:2px;
+      font-size:10px
+    }
+    nav button svg {
+      width:21px;
+      height:21px
+    }
+    .hero {
+      padding:22px
+    }
+    .hero h2 {
+      font-size:clamp(25px,5vw,36px)
+    }
+    .quick button {
+      min-height:90px;
+      padding:14px
+    }
+    .welcome {
+      max-width:430px;
+      margin:6vh auto 0;
+      padding:25px
+    }
+    .welcome h2 {
+      font-size:28px
+    }
+    .welcome button {
+      width:100%;
+      margin:8px 0
+    }
+    .welcome .secondary {
+      border:1px solid #dce6e1
+    }
+    .welcome small {
+      display:block;
+      line-height:1.6
+    }
+    .role-chip {
+      font-size:11px;
+      color:#087a50;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.08em
+    }
+    .perm-grid {
+      display:grid;
+      gap:8px;
+      margin:12px 0
+    }
+    .perm-grid label {
+      display:flex;
+      gap:10px;
+      align-items:center;
+      background:#f4f7f4;
+      border:1px solid #dce6e1;
+      padding:10px;
+      border-radius:12px;
+      margin:0
+    }
+    .perm-grid input {
+      width:18px;
+      height:18px;
+      min-height:0;
+      accent-color:#087a50
+    }
+    .user-row {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 0;
+      border-bottom:1px solid #dce6e1
+    }
+    .user-row>div {
+      min-width:0;
+      overflow-wrap:anywhere
+    }
+    .user-row p {
+      margin:4px 0;
+      font-size:12px;
+      color:#65756f
+    }
+    .chartgrid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+      gap:12px
+    }
+    .charttile {
+      padding:14px;
+      border:1px solid #dce6e1;
+      border-radius:14px;
+      min-height:130px;
+      background:#fff
+    }
+    .charttile img {
+      width:100%;
+      height:auto
+    }
+    .charttile h3 {
+      font-size:14px
+    }
+    .charttile .empty {
+      padding:18px
+    }
+    .sourcefilters {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin:12px 0
+    }
+    .sourcefilters span {
+      background:#e9f6ef;
+      color:#0d4a35;
+      border-radius:8px;
+      padding:7px;
+      font-size:12px
+    }
+    .kpi strong {
+      font-size:clamp(19px,5vw,29px);
+      overflow-wrap:anywhere
+    }
+    @media(min-width:850px) {
+      nav {
+        top:58px
+      }
+      header {
+        padding-inline:max(16px,calc((100vw - 1000px)/2))
+      }
+    }
+    @media(max-width:400px) {
+      header img {
+        width:90px
+      }
+      header h1 {
+        font-size:12px
+      }
+      header #identity {
+        max-width:130px
+      }
+      .hero h2 {
+        font-size:26px
+      }
+    }
+</style>
+
+<style>
+    .event-cards {
+      display:grid;
+      gap:10px
+    }
+    .event-card {
+      display:flex;
+      align-items:center;
+      gap:13px;
+      text-align:left;
+      background:#fff;
+      color:#163129;
+      border:1px solid #dce6e1;
+      border-radius:15px;
+      padding:14px;
+      min-height:80px;
+      width:100%
+    }
+    .event-card:hover,.event-card.chosen {
+      border-color:#087a50;
+      background:#e9f6ef
+    }
+    .event-card>div {
+      flex:1;
+      display:grid;
+      gap:5px
+    }
+    .event-card strong {
+      font-size:13px;
+      letter-spacing:.015em
+    }
+    .event-card small {
+      line-height:1.4;
+      font-weight:400
+    }
+    .event-icon {
+      display:grid;
+      place-items:center;
+      background:#e9f6ef;
+      color:#087a50;
+      font-size:25px;
+      width:42px;
+      height:42px;
+      border-radius:12px;
+      flex:none
+    }
+    .chevron {
+      font-size:23px;
+      color:#087a50
+    }
+    .event-chip {
+      background:#e9f6ef;
+      color:#0d4a35;
+      font-size:11px;
+      font-weight:800;
+      padding:8px 12px;
+      border-radius:9px;
+      display:inline-block;
+      margin:0 0 10px
+    }
+    .media-buttons {
+      display:grid;
+      gap:8px;
+      grid-template-columns:repeat(auto-fit,minmax(120px,1fr))
+    }
+    .media-buttons button {
+      background:#fff;
+      color:#0d4a35;
+      border:1px solid #b9d8c8;
+      font-size:13px;
+      padding:10px 7px
+    }
+    .media-preview {
+      width:120px;
+      display:grid;
+      gap:5px
+    }
+    .media-preview img,.media-preview video {
+      width:120px;
+      height:90px;
+      object-fit:cover;
+      border-radius:10px
+    }
+    .media-preview small {
+      overflow-wrap:anywhere
+    }
+    .media-preview button {
+      background:#e9f6ef;
+      color:#0d4a35;
+      padding:6px;
+      font-size:12px
+    }
+    .evidence {
+      max-width:100%;
+      max-height:65vh
+    }
+    .steps {
+      overflow:auto
+    }
+    .steps span {
+      min-width:46px;
+      flex:1
+    }
+    .upload {
+      grid-column:1/-1
+    }
+    @media(min-width:750px) {
+      .event-cards {
+        grid-template-columns:repeat(2,minmax(0,1fr))
+      }
+    }
+</style>
+
+<style>
+    .svg-icon {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex:none;
+      vertical-align:middle
+    }
+    .svg-icon svg {
+      width:20px;
+      height:20px;
+      display:block
+    }
+    .with-icon {
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      justify-content:center
+    }
+    .with-icon svg {
+      width:19px;
+      height:19px
+    }
+    .hero .with-icon {
+      display:flex
+    }
+    .event-icon svg {
+      width:25px;
+      height:25px
+    }
+    .event-Accidente {
+      background:#faeaea;
+      color:#b3423d
+    }
+    .event-Incidente,.event-Casi {
+      background:#fff4d8;
+      color:#9b6a09
+    }
+    .event-Condicion,.event-Acto {
+      background:#e9f6ef;
+      color:#087a50
+    }
+    .step-title {
+      display:flex;
+      align-items:center;
+      gap:10px
+    }
+    .step-title>.svg-icon {
+      color:#087a50;
+      background:#e9f6ef;
+      padding:8px;
+      border-radius:12px
+    }
+    .field-label {
+      display:flex;
+      align-items:center;
+      gap:7px
+    }
+    .field-label>.svg-icon {
+      color:#087a50
+    }
+    .field-label svg {
+      width:17px;
+      height:17px
+    }
+    .media-buttons button {
+      display:flex;
+      flex-direction:column;
+      gap:7px;
+      min-height:72px
+    }
+    .media-buttons button svg {
+      width:23px;
+      height:23px
+    }
+    .login-mark {
+      display:grid;
+      place-items:center;
+      background:#e9f6ef;
+      color:#087a50;
+      width:56px;
+      height:56px;
+      border-radius:18px;
+      margin-bottom:14px
+    }
+    .login-mark svg {
+      width:32px;
+      height:32px
+    }
+    .head-tools {
+      display:flex;
+      align-items:center;
+      gap:5px;
+      flex:none!important
+    }
+    .head-tools button {
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:5px 7px
+    }
+    .head-tools button[hidden] {
+      display:none
+    }
+    .head-tools svg {
+      width:14px;
+      height:14px
+    }
+    .head-tools #update {
+      background:transparent;
+      color:#087a50;
+      font-weight:800;
+      font-size:10px
+    }
+    #updateNotice:not([hidden]) {
+      position:sticky;
+      top:58px;
+      z-index:11;
+      background:#e9f6ef;
+      color:#0d4a35;
+      padding:8px 12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px
+    }
+    #updateNotice span:not(.svg-icon) {
+      flex:1
+    }
+    #updateNotice button {
+      min-height:32px;
+      font-size:12px;
+      padding:6px 10px
+    }
+    @media(max-width:430px) {
+      header {
+        gap:6px;
+        padding-inline:9px
+      }
+      header img {
+        width:75px
+      }
+      header h1 {
+        font-size:11px
+      }
+      header #identity {
+        max-width:110px
+      }
+      .head-tools #account {
+        font-size:10px;
+        padding:5px
+      }
+      .head-tools #update {
+        padding:3px
+      }
+      .head-tools #update .svg-icon {
+        display:none
+      }
+      .event-card {
+        padding:12px
+      }
+      .event-card strong {
+        font-size:12px
+      }
+      .media-buttons {
+        grid-template-columns:repeat(3,minmax(0,1fr))
+      }
+      .media-buttons button {
+        font-size:11px
+      }
+    }
+
+    #offlineNotice[hidden] {
+      display:none!important
+    }
+    #offlineNotice {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+      font-size:11px;
+      line-height:1.2;
+      background:#edf5ef;
+      color:#163129;
+      border-radius:14px;
+      padding:5px 9px;
+      max-width:240px
+    }
+    #offlineNotice .dot {
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      background:#d69d25;
+      flex:0 0 9px
+    }
+    #offlineNotice.online .dot {
+      background:#16a36e
+    }
+    #offlineNotice.offline .dot {
+      background:#d7393d
+    }
+    #offlineNotice button {
+      font-size:10px;
+      padding:3px 6px;
+      border-radius:8px;
+      background:#dce9e0;
+      color:#163129
+    }
+    .audit-table {
+      overflow:auto
+    }
+    .audit-table table {
+      border-collapse:collapse;
+      width:100%;
+      font-size:13px
+    }
+    .audit-table th,.audit-table td {
+      padding:8px;
+      border-bottom:1px solid #dce6e1;
+      text-align:left;
+      vertical-align:top
+    }
+    .audit-table th {
+      white-space:nowrap;
+      background:#edf5ef
+    }
+    .danger-action {
+      background:#b42328;
+      color:white
+    }
+
+    /* Refinamiento visual: administración de usuarios y expedientes. */
+    .ui-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .ui-actions > button, .ui-actions > a {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+    .ui-actions .secondary {
+      border: 1px solid #d4e4da;
+    }
+    .user-admin .fields {
+      margin-top: 16px;
+      margin-bottom: 22px;
+    }
+    .user-admin .active-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      align-self: end;
+      min-height: 48px;
+      padding: 12px 14px;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f9fbfa;
+    }
+    .user-admin .active-toggle input {
+      width: 19px;
+      height: 19px;
+      min-height: 0;
+      margin: 0;
+      accent-color: var(--green);
+      flex: none;
+    }
+    .user-admin .perm-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    }
+    .user-admin .ui-actions {
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .case-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .case-heading h2 {
+      margin: 0 0 5px;
+    }
+    .case-folio {
+      display: block;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+      color: #65756f;
+    }
+    .case-heading .status {
+      white-space: nowrap;
+    }
+    .case-subtitle {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 16px 0 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+    .case-subtitle .svg-icon {
+      color: var(--green);
+    }
+    .case-toolbar {
+      margin: 14px 0 22px;
+    }
+    .case-toolbar .danger-action {
+      margin-left: auto;
+      background: #fff3f2;
+      color: #a82d31;
+      border: 1px solid #efc7c5;
+    }
+    .case-toolbar .danger-action:hover {
+      background: #fce6e5;
+    }
+    .case-block {
+      border: 1px solid #dce6e1;
+      background: #fff;
+      border-radius: 14px;
+      margin: 14px 0;
+      overflow: hidden;
+    }
+    .case-block-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f3f8f5;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      margin: 0;
+      color: var(--forest);
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+    .case-block-title .svg-icon {
+      color: var(--green);
+      background: #e4f1e8;
+      border-radius: 9px;
+      padding: 6px;
+    }
+    .case-block-title svg {
+      width: 18px;
+      height: 18px;
+    }
+    .case-body {
+      padding: 16px;
+      min-width: 0;
+    }
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 18px;
+    }
+    .case-field {
+      padding: 10px 12px;
+      background: #f8faf9;
+      border: 1px solid #e7eee9;
+      border-radius: 9px;
+      min-width: 0;
+    }
+    .case-field dt {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      color: #52675f;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.45;
+    }
+    .case-field dt .svg-icon {
+      color: var(--green);
+    }
+    .case-field dt svg {
+      width: 15px;
+      height: 15px;
+    }
+    .case-field dd {
+      margin: 7px 0 0;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 550;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.55;
+    }
+    .case-field.wide {
+      grid-column: 1 / -1;
+    }
+    .case-field.wide dd {
+      font-weight: 400;
+    }
+    .case-grid dl {
+      margin: 0;
+    }
+    .case-attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .case-attachments button {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+    .case-preview {
+      display: grid;
+      gap: 12px;
+    }
+    .case-preview .evidence {
+      display: block;
+      margin: 6px 0;
+      border-radius: 10px;
+    }
+    .case-history {
+      display: grid;
+      gap: 10px;
+    }
+    .case-history-entry {
+      position: relative;
+      border-left: 3px solid #9bcab2;
+      border-radius: 0 9px 9px 0;
+      padding: 12px 14px;
+      background: #f7faf8;
+    }
+    .case-history-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px 12px;
+      font-size: 12px;
+      color: #65756f;
+      overflow-wrap: anywhere;
+    }
+    .case-history-entry p {
+      margin: 9px 0 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+    .case-history-entry .status {
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+    .case-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .case-form > div {
+      min-width: 0;
+    }
+    .case-form select[multiple] {
+      min-height: 112px;
+    }
+    .case-share-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid #d4e4da;
+      background: #e9f6ef;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-weight: 650;
+      text-decoration: none;
+      min-height: 44px;
+    }
+    .case-list-filters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(140px, 210px);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 780px) {
+      .case-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 480px) {
+      .case-grid, .case-form, .case-list-filters {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .case-body {
+        padding: 12px;
+      }
+      .case-toolbar .danger-action {
+        margin-left: 0;
+      }
+      .ui-actions {
+        gap: 8px;
+      }
+      .user-admin .ui-actions > button:first-child {
+        flex: 1 0 100%;
+      }
+      .user-admin .ui-actions > button:not(:first-child) {
+        flex: 1 1 auto;
+      }
+      .case-form select[multiple] {
+        min-height: 100px;
+      }
+      .case-heading h2 {
+        font-size: 20px;
+      }
+    }
+
+</style>
+</head>
+<body>
+<header>
+<img alt="OLEOLAB" src="https://raw.githubusercontent.com/mr-roberth/Almacen/main/assets/oleolab-logo.png">
+<div>
+<small style="color:#bde7c9">SEGURIDAD E HIGIENE</small>
+<h1>Seguridad Industrial</h1>
+<span id="identity">
+</span>
+</div>
+<div class="head-tools">
+<div id="offlineNotice" hidden role="status" aria-live="polite">
+</div>
+<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.1.0</button>
+<button class="head-btn" id="account" hidden>Cuenta</button>
+</div>
+</header>
+<div id="updateNotice" hidden role="status">
+</div>
+<nav id="nav">
+</nav>
+<main>
+<div id="msg" role="status">
+</div>
+<div id="view">
+</div>
+</main>
+<footer>OLEOLAB · Sistema interno de seguridad</footer>
+<script>
+    let D,tab='Inicio',activeActions=0;
+    const APP_BUILD=40100,APP_VERSION='4.4.1';
+    let nextRelease=null,checking=false;
+    const preview=!(typeof google!=='undefined'&&google.script&&google.script.run);
+    const $=id=>document.getElementById(id);
+    const el=(tag,txt,cls)=>{
+      const e=document.createElement(tag);
+      if(txt!==undefined)e.textContent=txt;
+      if(cls)e.className=cls;
+      return e
+    };
+    const api=(name,...args)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[name](...args));
+    const msg=t=>$('msg').textContent=t||'';
+    function button(t,fn){
+      let b=el('button',t);
+      b.type='button';
+      let k=buttonIcon(t);
+      if(k){
+        b.classList.add('with-icon');
+        b.prepend(icon(k))
+      }
+      b.onclick=async()=>{
+        activeActions++;
+        b.disabled=true;
+        msg('');
+        try{
+          await fn()
+        }catch(e){
+          msg(e.message||String(e))
+        }finally{
+          activeActions--;
+          b.disabled=false;
+          showUpdate()
+        }
+      };
+      return b
+    }
+    function buttonIcon(t){
+      if(!t)return '';
+      if(t.includes('Tomar foto'))return 'Camara';
+      if(t.includes('Grabar video'))return 'Video';
+      if(t.includes('galería'))return 'Galeria';
+      if(t.startsWith('Continuar'))return 'Continuar';
+      if(t==='Atrás'||t==='Volver')return 'Atras';
+      if(t.includes('Enviar reporte'))return 'Enviar';
+      if(t.includes('Enviar correo'))return 'Correo';
+      if(t.includes('Guardar'))return 'Guardar';
+      if(t.includes('Actualizar')||t.includes('Reintentar'))return 'Actualizar';
+      if(t.includes('Reportar incidente'))return 'Nueva alerta';
+      if(t==='Quitar')return 'Quitar';
+      if(t==='Editar')return 'Editar';
+      if(t.includes('administrador')||t.includes('corporativa'))return 'Escudo';
+      if(t.includes('colaborador'))return 'Persona';
+      if(t.includes('expediente'))return 'Seguimiento';
+      if(t.includes('gráfica'))return 'Dashboard';
+      return ''
+    }
+    function select(opts){
+      let s=el('select');
+      for(let v of opts){
+        let o=el('option',v);
+        o.value=v;
+        s.append(o)
+      }
+      return s
+    }
+    function field(parent,label,input){
+      let w=el('div');
+      w.append(el('label',label),input);
+      parent.append(w);
+      return w
+    }
+    function section(t){
+      let s=el('section');
+      s.append(el('h2',t));
+      $('view').append(s);
+      return s
+    }
+    async function refresh(){
+      D=await api('data');
+      $('identity').textContent=D.u.email+' · '+D.u.role;
+      await restoreOffline();
+      serverState='online';
+      render();
+      void checkConnection(true)
+    }
+    function render(){
+      let n=$('nav');
+      n.replaceChildren();
+      let tabs=['Inicio',...D.u.views];
+      if(D.u.owner)tabs.push('Auditoría');
+      if(!tabs.includes(tab))tab='Inicio';
+      $('account').hidden=false;
+      $('account').textContent=preview?'Cambiar perfil':'Cuenta';
+      $('account').onclick=()=>{
+        if(preview){
+          draft={
+          };
+          pictures=[];
+          step=0;
+          pendingEvidence=null;
+          login()
+        }else{
+          msg('Sesión verificada por Google Workspace. Para cambiar de cuenta, cierra esta pestaña e inicia sesión con otra cuenta corporativa.')
+        }
+      };
+      tabs.forEach(t=>{
+        let b=button('',()=>go(t));
+        b.append(icon(t),el('span',t));
+        if(t===tab)b.className='active';
+        n.append(b)
+      });
+      $('view').replaceChildren();
+      if(tab==='Inicio')home();
+      if(tab==='Dashboard')dashboard();
+      if(tab==='Nueva alerta')newAlert();
+      if(tab==='Seguimiento')listing();
+      if(tab==='Usuarios')users();
+      if(tab==='Auditoría'&&D.u.owner)void renderAudit();
+      if(!preview){
+        void saveOfflineDraft();
+        void showOfflineNotice()
+      }
+    }
+    const KPI_LABELS=['Total accidentes','Con días perdidos','Sin días perdidos','Días de incapacidad','Accidentes incapacitantes','Fecha del último accidente','Días transcurridos sin accidentes'];
+    const CHART_LABELS=['Accidentes por mes · año seleccionado vs anterior','Accidentes por departamento','Accidentes por turno','Clasificación de accidentes','Accidentes por antigüedad','Accidentes por día de la semana'];
+    async function historical(){
+      let s=section('Dashboard de seguridad industrial');
+      s.append(el('small','Accidentabilidad · días perdidos · tendencia histórica'));
+      let content=el('div');
+      s.append(content);
+      function draw(d){
+        content.replaceChildren();
+        let filters=el('div',undefined,'sourcefilters');
+        ['Año','Mes','Semana','Departamento'].forEach((k,i)=>filters.append(el('span',k+': '+(d.filters[i]||'—'))));
+        content.append(filters);
+        let cards=el('div',undefined,'cards');
+        d.kpis.forEach(k=>{
+          let c=el('div',undefined,'kpi');
+          let kl=el('small',k.label,'field-label');
+          kl.prepend(icon(k.label.includes('Fecha')?'Calendario':k.label.includes('Días')?'Reloj':'Accidente'));
+          c.append(kl,el('strong',k.value||'—'));
+          cards.append(c)
+        });
+        content.append(cards);
+        let grid=el('div',undefined,'chartgrid');
+        d.charts.forEach(c=>{
+          let tile=el('div',undefined,'charttile');
+          tile.append(el('h3',c.title));
+          if(preview)tile.append(el('div','Datos de Sheets pendientes de conexión','empty'));
+          else{
+            let load=button('Ver gráfica',async()=>{
+              let img=el('img');
+              img.alt=c.title;
+              img.src=await api('historicChart',c.i);
+              tile.append(img);
+              load.remove()
+            });
+            tile.append(load)
+          }
+          grid.append(tile)
+        });
+        content.append(grid)
+      }
+      if(preview){
+        draw({
+          filters:[],kpis:KPI_LABELS.map(label=>({
+            label,value:'—'
+          })),charts:CHART_LABELS.map(title=>({
+            title
+          }))
+        });
+        return
+      }
+      content.append(el('p','Consultando Sheets…'));
+      try{
+        draw(await api('historicDashboard'));
+        s.append(button('Actualizar desde Sheets',()=>go('Dashboard')))
+      }catch(e){
+        content.replaceChildren(el('div',e.message||String(e),'empty'))
+      }
+    }
+    function dashboard(){
+      if(!D.u.views.includes('Dashboard'))return;
+      historical();
+      let s=section('Seguimiento de alertas de la app');
+      if(preview){
+        s.append(el('div','Sin datos conectados.','empty'));
+        return
+      }
+      let f=el('div',undefined,'fields'),a=select(['Todas las áreas',...D.areas]),st=select(['Todos los estatus','Abierto','En proceso','Cerrado']),month=el('input');
+      month.type='month';
+      field(f,'Área',a);
+      field(f,'Estatus',st);
+      field(f,'Mes del evento',month);
+      s.append(f);
+      let p=el('div');
+      s.append(p);
+      function draw(){
+        p.replaceChildren();
+        let r=D.summary.filter(x=>(a.selectedIndex===0||x.fields.area===a.value)&&(st.selectedIndex===0||x.status===st.value)&&(!month.value||x.fields.fechaEvento.startsWith(month.value)));
+        let c=el('div',undefined,'cards');
+        [['Total',r.length],...['Abierto','En proceso','Cerrado'].map(k=>[k,r.filter(x=>x.status===k).length]),['Severidad 4–5',r.filter(x=>Number(x.fields.severidad)>=4).length],['% cierre',r.length?Math.round(r.filter(x=>x.status==='Cerrado').length/r.length*100)+'%':'0%']].forEach(([k,v])=>{
+          let b=el('div',undefined,'kpi');
+          b.append(el('small',k),el('strong',String(v)));
+          c.append(b)
+        });
+        p.append(c);
+        for(let [k,l] of [['area','Área'],['evento','Tipo de evento'],['turno','Turno'],['severidad','Severidad'],['fechaEvento','Mes']]){
+          p.append(el('h3',l));
+          let counts={
+          };
+          r.forEach(x=>{
+            let v=x.fields[k]||'Sin dato';
+            if(k==='fechaEvento')v=v.slice(0,7);
+            counts[v]=(counts[v]||0)+1
+          });
+          Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([name,v])=>{
+            p.append(el('div',name+' · '+v));
+            let b=el('div',undefined,'bar');
+            b.style.width=(100*v/Math.max(1,r.length))+'%';
+            p.append(b)
+          })
+        }
+      }[a,st,month].forEach(x=>x.onchange=draw);
+      draw()
+    }
+    const icons={
+      Inicio:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>','Nueva alerta':'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',Seguimiento:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/>',Dashboard:'<path d="M4 19V5M4 19h17M8 15v-4M13 15V7M18 15v-7"/>',Usuarios:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/>'
+    };
+    Object.assign(icons,{
+      "Accidente":"<path d=\"M12 22 4 17V6l8-4 8 4v11z\"/><path d=\"M12 7v10M7 12h10\"/>","Incidente":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v6m0 4h.01\"/>","Casi":"<path d=\"M3 18 10 11l4 4 7-9M15 6h6v6\"/>","Condicion":"<path d=\"m12 3 10 18H2zM12 9v4m0 4h.01\"/>","Acto":"<circle cx=\"12\" cy=\"5\" r=\"2\"/><path d=\"m7 22 3-8-2-4 4-3 4 5 5 1M3 12l5-2m4 5 4 7\"/>","Camara":"<path d=\"M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11H2V8a2 2 0 0 1 2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>","Video":"<rect x=\"2\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\"/><path d=\"m16 10 6-4v12l-6-4z\"/>","Galeria":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"m3 17 5-5 4 4 4-6 5 7\"/>","Actualizar":"<path d=\"M20 10a8 8 0 0 0-14-5L3 8m0-5v5h5m-4 6a8 8 0 0 0 14 5l3-3m0 5v-5h-5\"/>","Escudo":"<path d=\"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z\"/><path d=\"m9 12 2 2 4-5\"/>","Persona":"<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 21v-2a8 8 0 0 1 16 0v2\"/>","Calendario":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 10h18\"/>","Reloj":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6v6l4 2\"/>","Lugar":"<path d=\"M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z\"/><circle cx=\"12\" cy=\"10\" r=\"2\"/>","Hechos":"<path d=\"M5 3h10l4 4v14H5zM9 11h6m-6 4h6\"/>","Enviar":"<path d=\"m3 3 19 9-19 9 4-9zm4 9h15\"/>","Continuar":"<path d=\"M4 12h16m-6-6 6 6-6 6\"/>","Atras":"<path d=\"M20 12H4m6-6-6 6 6 6\"/>","Quitar":"<path d=\"M4 7h16m-10 4v6m4-6v6M8 7V4h8v3m2 0-1 14H7L6 7\"/>","Guardar":"<path d=\"M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7\"/>","Correo":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"m3 7 9 7 9-7\"/>","Editar":"<path d=\"m15 4 5 5M4 20l1-5L17 3l4 4L9 19z\"/>","Correcto":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>","Pendiente":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>"
+    });
+    function icon(t){
+      let e=el('span',undefined,'svg-icon');
+      e.setAttribute('aria-hidden','true');
+      e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(icons[t]||icons.Inicio)+'</svg>';
+      return e
+    }
+    function go(t){
+      tab=t;
+      render();
+      window.scrollTo(0,0)
+    }
+    function home(){
+      let hero=el('div',undefined,'hero');
+      hero.append(el('div','PREVENCIÓN · SEGURIDAD E HIGIENE','eyebrow'),el('h2','Cada reporte cuenta.'),el('p','Identifica riesgos, reporta incidentes y da seguimiento a las acciones correctivas.'));
+      if(D.u.views.includes('Nueva alerta'))hero.append(button('Reportar incidente',()=>go('Nueva alerta')));
+      $('view').append(hero);
+      let q=el('div',undefined,'quick');
+      for(let [t,l] of [['Nueva alerta','Captura guiada'],['Seguimiento','Consulta expedientes'],['Dashboard','Indicadores de seguridad'],['Usuarios','Administrar accesos']]){
+        if(!D.u.views.includes(t))continue;
+        let b=button('',()=>go(t));
+        b.append(icon(t),el('strong',t),el('small',l));
+        q.append(b)
+      }
+      $('view').append(q);
+      if(!D.u.views.includes('Dashboard'))return;
+      let s=section('Resumen de alertas'),c=el('div',undefined,'cards');
+      for(let t of ['Abierto','En proceso','Cerrado']){
+        let k=el('div',undefined,'kpi');
+        k.append(el('small',t),el('strong',preview?'—':String(D.summary.filter(a=>a.status===t).length)));
+        c.append(k)
+      }
+      s.append(c);
+      if(preview)s.append(el('small','Los indicadores reales se mostrarán al conectar Google Sheets.'))
+    }
+    function applicable_(k,d){
+      const e=d.evento,acc=e==='ACCIDENTE DE TRABAJO',incident=e==='INCIDENTE SIN LESIÓN'||e==='CASI ACCIDENTE',act=e==='ACTO INSEGURO',condition=e==='CONDICIÓN INSEGURA',known=acc||incident||act||condition;
+      if(k==='evento')return true;
+      if(!known)return false;
+      if(['fechaReporte','horaReporte','aviso'].includes(k))return false;
+      if(['lesion','clasificacion','traslado'].includes(k))return acc;
+      if(k==='parte')return acc&&Array.isArray(d.lesion)&&d.lesion.some(x=>!['NO PRESENTA LESIÓN','POR DETERMINAR'].includes(x));
+      if(k==='severidad')return acc||incident;
+      if(['trabajador','puesto','epp'].includes(k))return !condition;
+      if(k==='como')return acc||incident;
+      if(k==='actividad')return !condition;
+      return true
+    }
+    function required_(f,d){
+      if(!applicable_(f[0],d))return false;
+      if(['trabajador','puesto'].includes(f[0]))return d.evento==='ACCIDENTE DE TRABAJO';
+      if(f[0]==='clasificacion')return !((d.lesion||[]).includes('NO PRESENTA LESIÓN'));
+      return f[3]!==false
+    }
+    function selectedValid_(k,v){
+      if(!Array.isArray(v))return true;
+      const exclusive=k==='lesion'?['NO PRESENTA LESIÓN','POR DETERMINAR']:k==='epp'?['Ninguno']:[];
+      return !v.some(x=>exclusive.includes(x))||v.length===1
+    }
+
+    let draft={
+    },step=0,pictures=[],pendingEvidence=null;
+    const EVENTS=[['ACCIDENTE DE TRABAJO','Accidente','Evento laboral con lesión o afectación.'],['INCIDENTE SIN LESIÓN','Incidente','Ocurrió un evento sin lesión.'],['CASI ACCIDENTE','Casi','Pudo causar daño, pero se evitó.'],['CONDICIÓN INSEGURA','Condicion','Riesgo presente en un área, instalación o equipo.'],['ACTO INSEGURO','Acto','Conducta o práctica que genera un riesgo.']];
+    const mediaTypes=['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime','video/3gpp'];
+    function groupsFor(){
+      let base=[['Tipo','Tipo de reporte',['evento']],['Lugar','¿Dónde y cuándo?',['fechaEvento','horaEvento','area','turno','supervisor']],['Personas','Personas y aviso',['trabajador','puesto','avisoNombre','avisoPuesto','testigos']],['Hechos','Describe el evento',['actividad','que','como','objeto','acciones']],['Lesión','Información de la lesión',['lesion','clasificacion','parte','traslado']],['Prevención','Riesgos y protección',['severidad','riesgos','eppAdecuado','epp']],['Evidencia','Evidencia y envío',[]]];
+      return base.filter((g,i)=>i===0||i===base.length-1||g[2].some(k=>applicable_(k,draft)))
+    }
+    function changeEvent(v){
+      if(draft.evento!==v){
+        let next={
+          evento:v
+        };
+        for(let k of ['fechaEvento','horaEvento','area','turno','supervisor','avisoNombre','avisoPuesto'])if(draft[k])next[k]=draft[k];
+        draft=next
+      }
+      step=1;
+      render();
+      window.scrollTo(0,0)
+    }
+    function otherSelected(k,v){
+      const vals=Array.isArray(v)?v:[v];
+      return vals.some(x=>typeof x==='string'&&/^otr[oa](?: lesión)?$/i.test(x.trim()))
+    }
+    function otherLabel(k){
+      return ({
+        lesion:'Especifica la otra lesión',parte:'Especifica la otra parte del cuerpo',riesgos:'Especifica el otro factor de riesgo'
+      })[k]||'Especifica tu respuesta'
+    }
+    function missing(f){
+      let v=draft[f[0]];
+      return applicable_(f[0],draft)&&(required_(f,draft)&&(!v||Array.isArray(v)&&!v.length||typeof v==='string'&&!v.trim())||otherSelected(f[0],v)&&!String(draft[f[0]+'Otro']||'').trim())
+    }
+    function mediaPicker(parent,files,onChange,max=5){
+      let box=el('div',undefined,'upload'),buttons=el('div',undefined,'media-buttons'),p=el('div',undefined,'photos');
+      box.append(el('h3','Fotos y videos'),el('p','Hasta '+max+' archivos · máximo 10 MB por archivo. Video corto en MP4, MOV o WebM.'));
+      let urls=[];
+      function thumbs(){
+        urls.forEach(u=>URL.revokeObjectURL(u));
+        urls=[];
+        p.replaceChildren();
+        files.forEach((f,i)=>{
+          let w=el('div',undefined,'media-preview'),im=el(f.type.startsWith('video/')?'video':'img');
+          let url=URL.createObjectURL(f);
+          urls.push(url);
+          im.src=url;
+          if(im.tagName==='VIDEO'){
+            im.controls=true;
+            im.preload='metadata';
+            im.playsInline=true
+          }else im.alt=f.name;
+          w.append(im,el('small',f.name),button('Quitar',()=>{
+            files.splice(i,1);
+            thumbs();
+            onChange()
+          }));
+          p.append(w)
+        })
+      }
+      for(let [title,accept,capture,multiple] of [['Tomar foto','image/*','environment',false],['Grabar video','video/*','environment',false],['Elegir de galería','image/*,video/*','',true]]){
+        let input=el('input');
+        input.type='file';
+        input.accept=accept;
+        input.hidden=true;
+        if(capture)input.setAttribute('capture',capture);
+        input.multiple=multiple;
+        input.onchange=()=>{
+          let add=[...input.files];
+          input.value='';
+          if(files.length+add.length>max||add.some(f=>f.size>10485760||!mediaTypes.includes(f.type))){
+            msg('Revisa el formato, el límite de archivos y el tamaño de 10 MB.');
+            return
+          }
+          files.push(...add);
+          thumbs();
+          onChange()
+        };
+        buttons.append(button(title,()=>input.click()),input)
+      }
+      box.append(buttons,p);
+      thumbs();
+      parent.append(box)
+    }
+    function newAlert(){
+      let s=section('Nueva alerta');
+      if(pendingEvidence){
+        let state=pendingEvidence;
+        s.append(el('h3','Reporte guardado'),el('p','Folio: '+state.id),el('p','Quedan '+state.files.length+' archivos pendientes. Puedes reintentar sin duplicar el reporte.'),button('Reintentar evidencias',()=>finishEvidence()),button('Continuar sin estos archivos',()=>{
+          pendingEvidence=null;
+          go(D.u.views.includes('Seguimiento')?'Seguimiento':'Inicio')
+        }));
+        return
+      }
+      let groups=groupsFor();
+      step=Math.min(step,groups.length-1);
+      let current=groups[step],last=step===groups.length-1,head=el('div',undefined,'stephead');
+      head.append(el('small',step===0?'EMPEZAR':'PASO '+(step+1)+' DE '+groups.length),el('small',step===0?'Selecciona una opción':Math.round((step+1)/groups.length*100)+'%'));
+      s.append(head);
+      let track=el('div',undefined,'track'),fill=el('i');
+      fill.style.width=(step===0?12:(step+1)/groups.length*100)+'%';
+      track.append(fill);
+      let heading=el('h2',current[1],'step-title');
+      heading.prepend(icon(({
+        Tipo:'Escudo',Lugar:'Lugar',Personas:'Persona',Hechos:'Hechos',Lesión:'Accidente',Prevención:'Escudo',Evidencia:'Camara'
+      })[current[0]]||'Hechos'));
+      s.append(track,heading);
+      if(step===0){
+        s.append(el('p','Elige el tipo de evento. Solo te pediremos la información necesaria.'));
+        let cards=el('div',undefined,'event-cards');
+        for(let [v,i,desc] of EVENTS){
+          let b=button('',()=>changeEvent(v));
+          b.className='event-card'+(draft.evento===v?' chosen':'');
+          let content=el('div');
+          content.append(el('strong',v),el('small',desc));
+          let badge=el('span',undefined,'event-icon event-'+i);
+          badge.append(icon(i));
+          b.append(badge,content,el('span','›','chevron'));
+          cards.append(b)
+        }
+        s.append(cards);
+        return
+      }
+      let chip=el('div',draft.evento,'event-chip');
+      s.append(chip);
+      let steps=el('div',undefined,'steps');
+      groups.forEach((g,i)=>steps.append(el('span',g[0],i===step?'current':'')));
+      s.append(steps);
+      let form=el('form'),g=el('div',undefined,'fields');
+      form.onsubmit=e=>e.preventDefault();
+      form.append(g);
+      s.append(form);
+      let controls={
+      };
+      function drawFields(){
+        g.replaceChildren();
+        controls={
+        };
+        for(let k of current[2]){
+          let f=D.fields.find(x=>x[0]===k);
+          if(!f||!applicable_(k,draft))continue;
+          let [_,l,t,req,m]=f,w=el('div'),required=required_(f,draft);
+          let lab=el('label',l+(required?' *':' (opcional)'));
+          let kicon=({
+            fechaEvento:'Calendario',horaEvento:'Reloj',area:'Lugar',turno:'Reloj',supervisor:'Persona',trabajador:'Persona',puesto:'Persona',avisoNombre:'Persona',avisoPuesto:'Persona',testigos:'Usuarios',que:'Hechos',como:'Hechos',acciones:'Correcto',riesgos:'Condicion',epp:'Escudo',eppAdecuado:'Escudo',lesion:'Accidente',parte:'Accidente',traslado:'Accidente'
+          })[k];
+          if(kicon){
+            lab.className='field-label';
+            lab.prepend(icon(kicon))
+          }
+          w.append(lab);
+          if(Array.isArray(t)){
+            let o=el('div',undefined,'opts');
+            controls[k]=[];
+            t.forEach(v=>{
+              let lb=el('label'),i=el('input');
+              i.type=m==='multi'?'checkbox':'radio';
+              i.name=k;
+              i.value=v;
+              i.checked=m==='multi'?(draft[k]||[]).includes(v):draft[k]===v;
+              i.onchange=()=>{
+                if(m==='multi'){
+                  let values=controls[k].filter(x=>x.checked).map(x=>x.value);
+                  const ex=k==='lesion'?['NO PRESENTA LESIÓN','POR DETERMINAR']:k==='epp'?['Ninguno']:[];
+                  if(i.checked&&ex.includes(v))values=[v];
+                  else if(i.checked)values=values.filter(x=>!ex.includes(x));
+                  draft[k]=values;
+                  controls[k].forEach(x=>x.checked=values.includes(x.value));
+                  if(k==='lesion'){
+                    if(!applicable_('parte',draft))delete draft.parte;
+                    drawFields()
+                  }
+                }else draft[k]=v
+              };
+              controls[k].push(i);
+              lb.append(i,document.createTextNode(v));
+              o.append(lb)
+            });
+            w.append(o);
+            w.className='wide';
+            if(t.some(v=>otherSelected(k,v))){
+              let detail=el('div');
+              detail.style.marginTop='10px';
+              let x=el('textarea');
+              x.maxLength=500;
+              x.placeholder='Escribe aquí…';
+              x.value=draft[k+'Otro']||'';
+              x.oninput=()=>draft[k+'Otro']=x.value;
+              detail.append(el('label',otherLabel(k)+' *'),x);
+              w.append(detail);
+              let sync=()=>{
+                let show=otherSelected(k,draft[k]);
+                detail.hidden=!show;
+                x.required=show;
+                if(!show){
+                  delete draft[k+'Otro'];
+                  x.value=''
+                }
+              };
+              controls[k].forEach(i=>i.addEventListener('change',sync));
+              sync()
+            }
+          }else{
+            let i;
+            if(t==='area'&&!preview)i=select(['',...D.areas]);
+            else{
+              i=el(t==='textarea'?'textarea':'input');
+              if(t!=='textarea')i.type=t==='area'?'text':t;
+              if(t==='area')i.placeholder='Área de ejemplo (catálogo pendiente)'
+            }
+            i.value=draft[k]||'';
+            i.required=required;
+            i.oninput=()=>draft[k]=i.value;
+            i.onchange=()=>draft[k]=i.value;
+            controls[k]=i;
+            w.append(i);
+            if(t==='textarea')w.className='wide'
+          }
+          g.append(w)
+        }
+      }
+      if(!last)drawFields();
+      else{
+        mediaPicker(g,pictures,()=>{
+          void saveOfflineDraft()
+        });
+        let r=el('div',undefined,'wide');
+        r.append(el('h3','Resumen del reporte'));
+        for(let f of D.fields){
+          let [k,l]=f;
+          if(!applicable_(k,draft)||!draft[k]||Array.isArray(draft[k])&&!draft[k].length)continue;
+          r.append(el('small',l),el('p',Array.isArray(draft[k])?draft[k].join(', '):draft[k]));
+          if(otherSelected(k,draft[k]))r.append(el('small',otherLabel(k)),el('p',draft[k+'Otro']||'—'))
+        }
+        r.append(el('small','La fecha y hora del reporte se registran automáticamente al enviar.'));
+        g.append(r)
+      }
+      let a=el('div',undefined,'actions'),back=button('Atrás',()=>{
+        step--;
+        render();
+        window.scrollTo(0,0)
+      });
+      back.className='secondary';
+      a.append(back);
+      if(!last)a.append(button('Continuar',()=>{
+        if(!form.reportValidity())return;
+        for(let k of current[2]){
+          let f=D.fields.find(x=>x[0]===k);
+          if(f&&missing(f)){
+            msg('Completa: '+f[1]);
+            return
+          }
+        }
+        step++;
+        render();
+        window.scrollTo(0,0)
+      }));
+      else{
+        let b=button(preview?'Envío no conectado':'Enviar reporte',async()=>{
+          for(let f of D.fields)if(missing(f))throw Error('Completa: '+f[1]);
+          let clean={
+          };
+          for(let f of D.fields)if(applicable_(f[0],draft)&&draft[f[0]]!==undefined){
+            clean[f[0]]=draft[f[0]];
+            if(otherSelected(f[0],draft[f[0]]))clean[f[0]+'Otro']=String(draft[f[0]+'Otro']||'').trim()
+          }
+          await queueAlert(clean)
+        });
+        b.disabled=preview;
+        a.append(b)
+      }
+      form.append(a);
+      s.append(el('small','Los borradores y las evidencias se guardan en este navegador del equipo autorizado. Al recuperar conexión, los envíos pendientes se sincronizan. No borres los datos del sitio mientras haya pendientes.'))
+    }
+    async function finishEvidence(){
+      let p=pendingEvidence;
+      if(!p)return;
+      try{
+        while(p.files.length){
+          await sendPhoto(p.id,p.files[0]);
+          p.files.shift()
+        }
+        pendingEvidence=null;
+        tab=D.u.views.includes('Seguimiento')?'Seguimiento':'Inicio';
+        await refresh();
+        msg('Reporte registrado correctamente: '+p.id)
+      }catch(e){
+        tab='Nueva alerta';
+        render();
+        msg('El reporte ya está guardado. Evidencia pendiente: '+(e.message||String(e)))
+      }
+    }
+    async function sendPhoto(id,f){
+      let base64=await new Promise((ok,no)=>{
+        let r=new FileReader();
+        r.onload=()=>ok(r.result.split(',')[1]);
+        r.onerror=no;
+        r.readAsDataURL(f)
+      });
+      return api('upload',id,{
+        name:f.name,type:f.type,base64
+      })
+    }
+    function listing(){
+      let s=section('Seguimiento de alertas');
+      if(preview||!D.alerts.length){
+        let e=el('div',preview?'Sin conexión a la base de datos.':'No hay alertas registradas.','empty');
+        e.prepend(icon('Seguimiento'));
+        s.append(e);
+        return
+      }
+      let q=el('input');
+      q.placeholder='Buscar folio, área, evento o responsable';
+      let st=select(['Todos','Abierto','En proceso','Cerrado']);
+      const filters=el('div',undefined,'case-list-filters');
+      filters.append(q,st);
+      s.append(filters);
+      let p=el('div');
+      s.append(p);
+      function draw(){
+        p.replaceChildren();
+        D.alerts.filter(a=>(st.selectedIndex===0||a.status===st.value)&&[a.id,a.fields.area,a.fields.evento,a.owners].join(' ').toLowerCase().includes(q.value.toLowerCase())).forEach(a=>{
+          let b=el('div',undefined,'entry');
+          b.append(el('h3',a.fields.evento+' · '+a.fields.area),el('span',a.status,'status '+a.status),el('p',a.id+' | Severidad '+a.fields.severidad),el('p','Responsables: '+(a.owners||'Sin asignar')),button('Ver expediente',()=>openAlert(a)));
+          p.append(b)
+        })
+      }
+      q.oninput=st.onchange=draw;
+      draw()
+    }
+
+    // -----------------------------------------------------------------------------
+    // Expediente: bloques de información, evidencias, historial y acciones.
+    // Los permisos y las llamadas al servidor se mantienen sin cambios.
+    // -----------------------------------------------------------------------------
+    function caseBlock(parent, title, symbol) {
+      const panel = el('div', undefined, 'case-block');
+      const heading = el('h3', title, 'case-block-title');
+      heading.prepend(icon(symbol));
+      const body = el('div', undefined, 'case-body');
+      panel.append(heading, body);
+      parent.append(panel);
+      return body;
+    }
+
+    function caseField(parent, label, value, symbol, wide = false) {
+      const pair = el('dl', undefined, 'case-field' + (wide ? ' wide' : ''));
+      const key = el('dt', label);
+      if (symbol) key.prepend(icon(symbol));
+      const text = el('dd', Array.isArray(value) ? value.join(', ') : String(value ?? ''));
+      pair.append(key, text);
+      parent.append(pair);
+    }
+
+    function caseDetails(parent, a) {
+      const groups = [
+      {
+        title: 'Datos del evento', symbol: 'Calendario', keys: ['evento', 'area', 'fechaEvento', 'horaEvento', 'turno', 'fechaReporte', 'horaReporte']
+      },
+      {
+        title: 'Personas involucradas', symbol: 'Usuarios', keys: ['trabajador', 'puesto', 'supervisor', 'avisoNombre', 'avisoPuesto', 'aviso', 'testigos']
+      },
+      {
+        title: 'Descripción de los hechos', symbol: 'Hechos', keys: ['actividad', 'que', 'como', 'objeto', 'acciones']
+      },
+      {
+        title: 'Lesiones y atención', symbol: 'Accidente', keys: ['lesion', 'clasificacion', 'parte', 'traslado']
+      },
+      {
+        title: 'Riesgos y prevención', symbol: 'Escudo', keys: ['severidad', 'riesgos', 'eppAdecuado', 'epp']
+      }
+      ];
+      const fieldIcons = {
+        fechaEvento: 'Calendario', fechaReporte: 'Calendario',
+        horaEvento: 'Reloj', horaReporte: 'Reloj', turno: 'Reloj',
+        area: 'Lugar', trabajador: 'Persona', puesto: 'Persona',
+        supervisor: 'Persona', avisoNombre: 'Persona', avisoPuesto: 'Persona',
+        testigos: 'Usuarios', aviso: 'Persona', evento: 'Seguimiento',
+        actividad: 'Hechos', que: 'Hechos', como: 'Hechos', objeto: 'Hechos',
+        acciones: 'Correcto', lesion: 'Accidente', clasificacion: 'Accidente',
+        parte: 'Accidente', traslado: 'Accidente', severidad: 'Condicion',
+        riesgos: 'Condicion', eppAdecuado: 'Escudo', epp: 'Escudo'
+      };
+      const fields = D.fields.filter(([k]) =>
+      a.fields[k] !== undefined && a.fields[k] !== '' &&
+      !(k === 'aviso' && (a.fields.avisoNombre || a.fields.avisoPuesto))
+      );
+      const remaining = new Set(fields.map(f => f[0]));
+      const longFields = new Set(['actividad', 'que', 'como', 'objeto', 'acciones', 'testigos', 'lesion', 'parte', 'riesgos', 'epp']);
+      function drawGroup(title, symbol, selected) {
+        if (!selected.length) return;
+        const body = caseBlock(parent, title, symbol);
+        const grid = el('div', undefined, 'case-grid');
+        body.append(grid);
+        selected.forEach(([k, label, type]) => {
+          caseField(grid, label, a.fields[k], fieldIcons[k], type === 'textarea' || longFields.has(k));
+          if (a.fields[k + 'Otro']) {
+            caseField(grid, otherLabel(k), a.fields[k + 'Otro'], 'Hechos', true);
+          }
+          remaining.delete(k);
+        });
+      }
+      groups.forEach(group => {
+        const selected = group.keys.map(k => fields.find(f => f[0] === k)).filter(Boolean);
+        drawGroup(group.title, group.symbol, selected);
+      });
+      drawGroup('Información adicional', 'Hechos', fields.filter(f => remaining.has(f[0])));
+    }
+
+    async function openAlert(a) {
+      $('view').replaceChildren();
+      const s = section('Expediente de seguridad');
+      s.classList.add('case-detail');
+      const heading = el('div', undefined, 'case-heading');
+      const title = el('div');
+      const originalHeading = s.querySelector('h2');
+      title.append(originalHeading, el('span', a.id, 'case-folio'));
+      heading.append(title, el('span', a.status, 'status ' + a.status));
+      s.prepend(heading);
+      const subtitle = el('div', undefined, 'case-subtitle');
+      subtitle.append(icon('Seguimiento'), el('span', [a.fields.evento, a.fields.area].filter(Boolean).join(' · ')));
+      s.append(subtitle);
+
+      const d = await api('detail', a.id);
+      const toolbar = el('div', undefined, 'ui-actions case-toolbar');
+      const back = button('Volver', render);
+      back.classList.add('secondary');
+      toolbar.append(back);
+
+      if (D.u.owner) {
+        const del = button('Eliminar alerta', async () => {
+          const reason = window.prompt('Motivo de eliminación de ' + a.id + ' (se conserva el expediente para restauración):');
+          if (!reason || !reason.trim()) return;
+          if (!window.confirm('¿Retirar esta alerta de las vistas operativas?')) return;
+          await api('deleteAlert', a.id, reason);
+          await refresh();
+          msg('Alerta retirada. Puedes restaurarla desde Auditoría.');
+        });
+        del.classList.add('danger-action', 'with-icon');
+        del.prepend(icon('Quitar'));
+        toolbar.append(del);
+      }
+      s.append(toolbar);
+      caseDetails(s, a);
+
+      // Evidencias existentes y carga de archivos.
+      const evidence = caseBlock(s, 'Evidencias', 'Camara');
+      const filesBar = el('div', undefined, 'case-attachments');
+      const previewArea = el('div', undefined, 'case-preview');
+      if (!d.photos.length) evidence.append(el('p', 'No hay evidencias adjuntas.', 'case-empty'));
+      for (const f of d.photos) {
+        const b = button(f.name, async () => {
+          const src = await api('photo', a.id, f.id);
+          const im = el(src.startsWith('data:video/') ? 'video' : 'img');
+          im.className = 'evidence';
+          im.src = src;
+          if (im.tagName === 'VIDEO') {
+            im.controls = true;
+            im.playsInline = true;
+          }
+          previewArea.append(im);
+        });
+        b.classList.add('secondary', 'with-icon');
+        if (!b.querySelector('.svg-icon')) b.prepend(icon('Galeria'));
+        filesBar.append(b);
+      }
+      evidence.append(filesBar, previewArea);
+
+      if (D.u.role !== 'Direccion') {
+        const files = [];
+        const remaining = Math.max(0, 5 - d.photos.length);
+        if (remaining) {
+          mediaPicker(evidence, files, () => {
+          }, remaining);
+          const actions = el('div', undefined, 'ui-actions');
+          actions.append(button('Guardar evidencias', async () => {
+            if (!files.length) throw Error('Selecciona evidencia');
+            while (files.length) {
+              await sendPhoto(a.id, files[0]);
+              files.shift();
+            }
+            await openAlert(a);
+          }));
+          evidence.append(actions);
+        } else {
+          evidence.append(el('small', 'Límite de evidencias alcanzado.'));
+        }
+      }
+
+      // Historial de acciones del expediente.
+      const history = caseBlock(s, 'Historial de seguimiento', 'Reloj');
+      const timeline = el('div', undefined, 'case-history');
+      if (!d.history.length) timeline.append(el('p', 'Sin movimientos registrados.'));
+      d.history.forEach(r => {
+        const item = el('div', undefined, 'case-history-entry');
+        const meta = el('div', undefined, 'case-history-meta');
+        meta.append(icon('Reloj'), el('strong', r[1] || '—'), el('span', r[2] || '—'));
+        if (r[3]) meta.append(el('span', r[3], 'status ' + r[3]));
+        item.append(meta, el('p', r.slice(4).join(' · ')));
+        timeline.append(item);
+      });
+      history.append(timeline);
+
+      // Acciones correctivas y responsables.
+      const manager = ['Admin', 'Seguridad'].includes(D.u.role);
+      if (manager || D.u.role === 'Responsable' && a.owners.split(',').includes(D.u.email)) {
+        const follow = caseBlock(s, 'Actualizar seguimiento', 'Seguimiento');
+        const form = el('div', undefined, 'case-form');
+        const status = select(manager ? ['Abierto', 'En proceso', 'Cerrado'] : ['Abierto', 'En proceso']);
+        status.value = a.status;
+        const owners = el('input');
+        owners.value = a.owners;
+        owners.disabled = !manager;
+        const due = el('input');
+        due.type = 'date';
+        due.value = a.due;
+        due.disabled = !manager;
+        const note = el('textarea');
+        field(form, 'Estatus', status);
+        field(form, 'Fecha compromiso', due);
+
+        if (manager) {
+          const sel = el('select');
+          sel.multiple = true;
+          D.users.filter(r => r[3].toLowerCase() === 'true').forEach(r => {
+            const o = el('option', r[1] + ' · ' + r[0]);
+            o.value = r[0];
+            o.selected = a.owners.split(',').includes(r[0]);
+            sel.append(o);
+          });
+          sel.onchange = () => owners.value = [...sel.selectedOptions].map(o => o.value).join(',');
+          field(form, 'Responsables (selección múltiple)', sel).classList.add('wide');
+        }
+        field(form, 'Acción correctiva / comentario', note).classList.add('wide');
+        follow.append(form);
+        const actions = el('div', undefined, 'ui-actions');
+        actions.append(button('Guardar seguimiento', async () => {
+          await api('updateAlert', a.id, status.value, owners.value, due.value, note.value, d.version);
+          await refresh();
+        }));
+        follow.append(actions);
+      }
+
+      // Notificación manual y acceso a WhatsApp.
+      if (manager) {
+        const notify = caseBlock(s, 'Comunicación', 'Correo');
+        const emails = el('input');
+        emails.placeholder = 'correos autorizados separados por coma';
+        field(notify, 'Destinatarios de correo', emails);
+        const actions = el('div', undefined, 'ui-actions');
+        actions.append(button('Enviar correo', async () => {
+          await api('notify', a.id, emails.value);
+          msg('Correo enviado');
+        }));
+        const link = el('a', 'Compartir por WhatsApp', 'case-share-link');
+        link.href = 'https://wa.me/?text=' + encodeURIComponent('Alerta de seguridad OLEOLAB: ' + a.id + ' | ' + a.status + ' | Consulte el sistema interno.');
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.prepend(icon('Enviar'));
+        actions.append(link);
+        notify.append(actions);
+      }
+    }
+
+    function users(){
+      if(D.u.role!=='Admin')return;
+      let s=section('Administración de usuarios');
+      s.classList.add('user-admin');
+      s.append(el('small',preview?'Vista de demostración. Los cambios no se guardan.':'Control de accesos por usuario y rol.'));
+      let expectedUser=null;
+      let email=el('input'),name=el('input'),role=select(['Colaborador','Responsable','Seguridad','Direccion','Admin']),active=el('input');
+      active.type='checkbox';
+      active.checked=true;
+      email.type='email';
+      email.placeholder='usuario@oleolab.mx';
+      name.placeholder='Nombre completo';
+      let f=el('div',undefined,'fields');
+      field(f,'Correo corporativo',email);
+      field(f,'Nombre',name);
+      field(f,'Perfil',role);
+      let lb=el('label',undefined,'active-toggle');
+      lb.append(active,document.createTextNode(' Usuario activo'));
+      f.append(lb);
+      s.append(f,el('h3','Vistas autorizadas'));
+      let perms=el('div',undefined,'perm-grid'),checks={
+      };
+      for(let k of ['Nueva alerta','Seguimiento','Dashboard','Usuarios']){
+        let l=el('label'),x=el('input');
+        x.type='checkbox';
+        checks[k]=x;
+        l.append(x,document.createTextNode(k));
+        perms.append(l)
+      }
+      s.append(perms);
+      function setPerm(list){
+        for(let [k,x] of Object.entries(checks)){
+          x.disabled=role.value==='Admin'||k==='Usuarios'||role.value==='Direccion'&&k==='Nueva alerta';
+          x.checked=role.value==='Admin'||!x.disabled&&list.includes(k)
+        }
+      }
+      role.onchange=()=>setPerm(({
+        Colaborador:['Nueva alerta'],Responsable:['Nueva alerta','Seguimiento'],Seguridad:['Nueva alerta','Seguimiento','Dashboard'],Direccion:['Dashboard'],Admin:[]
+      })[role.value]);
+      role.onchange();
+      let save=button('Guardar usuario y permisos',async()=>{
+        const row=await api('saveUser',email.value,name.value,role.value,active.checked,Object.keys(checks).filter(k=>checks[k].checked),expectedUser);
+        const ix=D.users.findIndex(r=>r[0].toLowerCase()===row[0].toLowerCase());
+        if(ix<0)D.users.push(row);
+        else D.users[ix]=row;
+        render();
+        msg('Usuario guardado correctamente')
+      });
+      save.disabled=preview;
+      const actions=el('div',undefined,'ui-actions');
+      const newUser=button('Nuevo usuario',()=>render());
+      newUser.classList.add('secondary','with-icon');
+      newUser.prepend(icon('Nueva alerta'));
+      const updateList=button('Actualizar lista',async()=>{
+        await refresh()
+      });
+      updateList.classList.add('secondary');
+      actions.append(save,newUser,updateList);
+      s.append(actions);
+      let l=section('Usuarios registrados');
+      if(preview)l.append(el('div','La lista real se mostrará al iniciar sesión corporativa.','empty'));
+      else D.users.forEach(r=>{
+        let row=el('div',undefined,'user-row'),i=el('div');
+        i.append(el('strong',r[1]),el('p',r[0]+' · '+r[2]+' · '+(r[3].toLowerCase()==='true'?'Activo':'Inactivo')),el('p',r[4]||'Sin vistas'));
+        row.append(i);
+        if(r[0].toLowerCase()!=='roberto.digital@oleolab.mx'&&r[0].toLowerCase()!==D.u.email.toLowerCase())row.append(button('Editar',()=>{
+          expectedUser=JSON.stringify(r);
+          email.value=r[0];
+          email.readOnly=true;
+          name.value=r[1];
+          role.value=r[2];
+          active.checked=r[3].toLowerCase()==='true';
+          setPerm((r[4]||'').split(','));
+          window.scrollTo(0,0)
+        }));
+        else row.append(el('small','Cuenta protegida'));
+        l.append(row)
+      })
+    }
+    function startPreview(role){
+      D={
+        u:{
+          email:'Demostración',role,views:role==='Admin'?['Nueva alerta','Seguimiento','Dashboard','Usuarios']:['Nueva alerta']
+        },fields:[["fechaEvento","¿Cuándo ocurrió? · Fecha","date"],["horaEvento","Hora aproximada del evento","time"],["fechaReporte","Fecha del reporte (automática)","date"],["horaReporte","Hora del reporte (automática)","time"],["area","Área o departamento","area"],["turno","Turno del evento",["MAÑANA","TARDE","NOCHE"]],["trabajador","Nombre de la persona involucrada","text"],["puesto","Puesto de la persona involucrada","text"],["supervisor","Supervisor del área","text"],["evento","¿Qué deseas reportar?",["ACCIDENTE DE TRABAJO","INCIDENTE SIN LESIÓN","CASI ACCIDENTE","CONDICIÓN INSEGURA","ACTO INSEGURO"]],["lesion","¿Qué lesiones presenta?",["GOLPE O MORETÓN","CORTADURA O HERIDA","RASPADURA O RASGUÑO","QUEMADURA","TORCEDURA (ESGUINCE)","DOLOR O LESIÓN MUSCULAR","FRACTURA (HUESO ROTO)","HINCHAZÓN","APLASTAMIENTO O ATRAPAMIENTO","LESIÓN EN LA CABEZA","SANGRADO","AFECTACIÓN EMOCIONAL (CRISIS DE PANICO O SUSTO INTENSO)","OTRA LESIÓN","NO PRESENTA LESIÓN","POR DETERMINAR"],true,"multi"],["clasificacion","Clasificación inicial de la lesión",["LESIÓN LEVE","REQUIERE VALORACIÓN MEDICA","CON INCAPACIDAD","POR DETERMINAR"]],["actividad","¿Qué actividad se realizaba?","textarea"],["que","Describe lo ocurrido o el riesgo observado","textarea"],["como","¿Cómo ocurrió?","textarea"],["objeto","Equipo, herramienta u objeto involucrado","textarea",false],["parte","¿Qué partes del cuerpo resultaron lesionadas?",["CABEZA O ROSTRO","OJOS","CUELLO","ESPALDA","PECHO O ABDOMEN","BRAZO U HOMBRO","MANOS O DEDOS","PIERNA O RODILLA","PIE O TOBILLO","OTRA"],true,"multi"],["testigos","Nombre de los testigos, si los hubo","text",false],["acciones","¿Qué acciones inmediatas se tomaron?","textarea"],["eppAdecuado","¿El área cuenta con EPP adecuado?",["Sí","No","Parcialmente"],false],["severidad","Severidad preliminar del evento (1 baja – 5 crítica)",["1","2","3","4","5"]],["riesgos","¿Qué factores de riesgo identificaste?",["Falta de orden y limpieza","Herramienta o equipo defectuoso","Falta de capacitación o procedimiento","Distracción o error humano","Incumplimiento de normas de seguridad","Fatiga o exceso de horas laborales","Otro"],false,"multi"],["epp","¿Qué EPP utilizaba la persona?",["Casco de seguridad","Lentes o goggles de protección","Calzado industrial","Guantes de protección","Protección auditiva","Arnés de seguridad","Ninguno"],false,"multi"],["traslado","¿Se requirió traslado a un centro médico?",["Sí","No"]],["avisoNombre","¿A quién se informó? · Nombre","text",false],["avisoPuesto","Puesto de la persona informada","text",false],["aviso","Persona informada (registro anterior)","text",false]],areas:[],users:[],alerts:[],summary:[]
+      };
+      $('identity').textContent='Demostración · '+role;
+      tab='Inicio';
+      render();
+      msg('Modo demostración. No introduzcas datos reales.')
+    }
+    function login(){
+      D=null;
+      $('nav').replaceChildren();
+      $('view').replaceChildren();
+      $('account').hidden=true;
+      $('identity').textContent='Acceso corporativo';
+      msg('');
+      let s=section('Bienvenido a Seguridad');
+      s.className='welcome';
+      let mark=el('div',undefined,'login-mark');
+      mark.append(icon('Escudo'));
+      s.prepend(mark);
+      s.append(el('div','OLEOLAB · ACCESO CORPORATIVO','role-chip'),el('p','Reporta incidentes y protege a tu equipo.'),el('small',preview?'El acceso seguro requiere el despliegue privado de Google Workspace. Esta página pública solo permite explorar la interfaz.':'Tu identidad se verifica con tu cuenta de Google Workspace. No se guardan contraseñas en la aplicación.'));
+      if(preview){
+        s.append(button('Explorar como colaborador',()=>startPreview('Colaborador')));
+        let admin=button('Explorar como administrador',()=>startPreview('Admin'));
+        admin.className='secondary';
+        s.append(admin)
+      }else{
+        s.append(button('Entrar con mi cuenta corporativa',async()=>{
+          await refresh()
+        }))
+      }
+    }
+    function safeToUpdate(){
+      return activeActions===0&&!pendingEvidence&&!pictures.length&&!Object.keys(draft).length&&(!D||tab==='Inicio')
+    }
+    function applyUpdate(){
+      if(!nextRelease)return;
+      if(!safeToUpdate()){
+        let confirmed=window.confirm('Hay una vista abierta o una captura sin guardar. ¿Actualizar y descartar los cambios?');
+        if(!confirmed||activeActions||pendingEvidence)return
+      }
+      window.location.replace(new URL(nextRelease.path,window.location.href).href)
+    }
+    function showUpdate(){
+      if(!nextRelease)return;
+      const n=$('updateNotice');
+      n.hidden=false;
+      n.replaceChildren();
+      const t=el('span','Nueva versión disponible · '+nextRelease.version);
+      n.append(icon('Actualizar'),t);
+      let b=el('button','Actualizar');
+      b.type='button';
+      b.onclick=applyUpdate;
+      n.append(b);
+      if(safeToUpdate())window.location.replace(new URL(nextRelease.path,window.location.href).href)
+    }
+    async function checkUpdate(manual=false){
+      if(!preview){
+        if(manual)msg('Versión '+APP_VERSION+' · La actualización de Apps Script depende del despliegue de TI.');
+        return
+      }
+      if(checking)return;
+      checking=true;
+      try{
+        const url=new URL('version.json',window.location.href);
+        url.searchParams.set('_',Date.now().toString());
+        const res=await fetch(url,{
+          cache:'no-store',credentials:'same-origin'
+        });
+        if(!res.ok)throw Error('HTTP '+res.status);
+        const v=await res.json();
+        if(!Number.isSafeInteger(v.build)||typeof v.version!=='string'||!/^app-v[0-9]+\.[0-9]+\.[0-9]+\.html$/.test(v.path))throw Error('Versión inválida');
+        if(v.build>APP_BUILD){
+          nextRelease=v;
+          showUpdate()
+        }else if(manual)msg('Estás en la última versión disponible: '+APP_VERSION)
+      }catch(e){
+        if(manual)msg('No fue posible consultar la versión publicada. Revisa la conexión.')
+      }finally{
+        checking=false
+      }
+    }
+    function initUpdate(){
+      const b=$('update');
+      b.replaceChildren(icon('Actualizar'),el('span','v'+APP_VERSION));
+      b.onclick=()=>checkUpdate(true);
+      if(preview){
+        checkUpdate();
+        window.addEventListener('pageshow',()=>checkUpdate());
+        document.addEventListener('visibilitychange',()=>{
+          if(!document.hidden)checkUpdate()
+        });
+        setInterval(()=>{
+          if(!document.hidden)checkUpdate()
+        },60000)
+      }
+    }
+    // Borrador y cola persistente por cuenta corporativa (solo despliegue privado).
+    let offlineOwner='', offlineDBPromise=null, offlineReady=false, offlineError='', syncing=false, submitting=false;
+    let pendingWrites=0, writeChain=Promise.resolve(), queueIssue='';
+    function openOfflineDB(){
+      if(!offlineDBPromise) offlineDBPromise=new Promise((resolve,reject)=>{
+        const req=indexedDB.open('oleolab-seguridad-offline-v1',1);
+        req.onupgradeneeded=()=>{
+          const db=req.result;
+          if(!db.objectStoreNames.contains('work'))db.createObjectStore('work',{
+            keyPath:'key'
+          });
+        };
+        req.onsuccess=()=>resolve(req.result);
+        req.onerror=()=>reject(req.error||Error('Almacenamiento no disponible'));
+        req.onblocked=()=>reject(Error('Cierra otras pestañas de Seguridad'));
+      }).catch(e=>{
+        offlineDBPromise=null;
+        throw e
+      });
+      return offlineDBPromise;
+    }
+    async function offlineTransaction(mode,action){
+      const db=await openOfflineDB();
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction('work',mode);
+        const store=tx.objectStore('work');
+        let request;
+        try{
+          request=action(store)
+        }catch(e){
+          tx.abort();
+          reject(e);
+          return
+        }
+        tx.oncomplete=()=>resolve(request&&request.result);
+        tx.onerror=tx.onabort=()=>reject(tx.error||Error('No se pudo guardar en el dispositivo'));
+      });
+    }
+    const localGet=key=>offlineTransaction('readonly',s=>s.get(key));
+    const localPut=value=>offlineTransaction('readwrite',s=>s.put(value));
+    const localDelete=key=>offlineTransaction('readwrite',s=>s.delete(key));
+    async function localQueue(){
+      const owner=offlineOwner;
+      if(!owner)return [];
+      return (await offlineTransaction('readonly',s=>s.getAll())).filter(r=>r.owner===owner&&r.kind==='alert').sort((a,b)=>a.capturedAt.localeCompare(b.capturedAt));
+    }
+    function localDraftKey(){
+      return offlineOwner+'|draft'
+    }
+    async function restoreOffline(){
+      if(preview||!D||!D.u)return;
+      const owner=D.u.email.toLowerCase();
+      if(offlineOwner===owner&&offlineReady)return;
+      offlineOwner=owner;
+      offlineReady=false;
+      draft={
+      };
+      step=0;
+      pictures=[];
+      try{
+        const saved=await localGet(localDraftKey());
+        if(saved&&D.u.views.includes('Nueva alerta')){
+          draft=saved.draft||{
+          };
+          step=saved.step||0;
+          pictures=saved.files||[];
+        }
+        offlineReady=true;
+        offlineError='';
+      }catch(e){
+        offlineError='El navegador bloqueó el guardado local: '+(e.message||String(e));
+      }
+    }
+    function saveOfflineDraft(){
+      if(preview||!offlineReady||!D||!D.u.views.includes('Nueva alerta')||submitting)return Promise.resolve();
+      const key=localDraftKey(), value={
+        key,owner:offlineOwner,kind:'draft',draft:JSON.parse(JSON.stringify(draft)),step,files:pictures.slice()
+      };
+      pendingWrites++;
+      const work=writeChain.catch(()=>{
+      }).then(()=>Object.keys(value.draft).length||value.files.length?localPut(value):localDelete(key));
+      writeChain=work;
+      return work.then(()=>{
+        offlineError=''
+      },e=>{
+        offlineError='No se pudo guardar el borrador: '+(e.message||String(e));
+      }).finally(()=>{
+        pendingWrites--;
+        void showOfflineNotice()
+      });
+    }
+    function rpcOffline(name,...args){
+      return new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('Tiempo de espera agotado; se reintentará sin duplicar.')),45000);
+        api(name,...args).then(v=>{
+          clearTimeout(timer);
+          resolve(v)
+        },e=>{
+          clearTimeout(timer);
+          reject(e)
+        });
+      });
+    }
+    let serverState='checking', probeRunning=false, probeEpoch=0, lastPulse=0;
+    let sessionKey=null, queueCount=0;
+    function drawConnection(){
+      const box=$('offlineNotice');
+      if(!box||preview||!offlineOwner)return;
+      const state=serverState==='offline'?'offline':syncing||serverState==='checking'?'checking':'online';
+      box.hidden=false;
+      box.className=state;
+      box.replaceChildren();
+      const dot=el('span',undefined,'dot');
+      dot.setAttribute('aria-hidden','true');
+      const label=state==='offline'?'Sin conexión':syncing?'Sincronizando':state==='checking'?'Verificando':'En línea';
+      box.append(dot,el('strong',label+(queueCount?' · '+queueCount+' pendiente(s)':'')));
+      box.title=offlineError||queueIssue||(state==='offline'?'Servidor no disponible. Conserva la pestaña abierta.':'Estado verificado contra Apps Script');
+      if(queueCount||offlineError||queueIssue||state==='offline'){
+        const retry=button('↻',()=>checkConnection(true));
+        retry.title='Reintentar conexión y sincronización';
+        retry.setAttribute('aria-label','Reintentar conexión');
+        retry.disabled=probeRunning||syncing;
+        box.append(retry);
+      }
+    }
+    async function showOfflineNotice(){
+      if(preview||!offlineOwner)return;
+      try{
+        if(offlineReady){
+          const prefix=offlineOwner+'|';
+          queueCount=(await offlineTransaction('readonly',s=>s.getAllKeys())).filter(k=>typeof k==='string'&&k.startsWith(prefix)&&k!==localDraftKey()).length
+        }
+      }catch(e){
+        offlineError='No se pudo leer la cola local: '+(e.message||String(e))
+      }
+      drawConnection();
+    }
+    async function checkConnection(force=false){
+      if(preview||!D||!offlineOwner)return;
+      if(!navigator.onLine){
+        probeEpoch++;
+        probeRunning=false;
+        serverState='offline';
+        sessionKey=null;
+        lastPulse=0;
+        drawConnection();
+        return
+      }
+      if(probeRunning)return;
+      probeRunning=true;
+      const epoch=++probeEpoch;
+      if(force&&serverState!=='online'){
+        serverState='checking';
+        drawConnection()
+      }
+      let timer;
+      try{
+        const ok=await Promise.race([api('pingConnection'),new Promise((_,no)=>{
+          timer=setTimeout(()=>no(Error('Tiempo agotado')),8000)
+        })]);
+        if(epoch!==probeEpoch)return;
+        if(ok!==true||!navigator.onLine)throw Error('Sin respuesta');
+        serverState='online';
+        drawConnection();
+        if(!sessionKey)sessionKey=crypto.randomUUID();
+        if(Date.now()-lastPulse>=120000){
+          lastPulse=Date.now();
+          void api('sessionPulse',sessionKey,navigator.userAgent).catch(()=>{
+            lastPulse=0
+          });
+        }
+        if(offlineReady)void syncOutbox();
+      }catch(e){
+        if(epoch===probeEpoch){
+          serverState='offline';
+          sessionKey=null;
+          lastPulse=0;
+          drawConnection()
+        }
+      }
+      finally{
+        clearTimeout(timer);
+        if(epoch===probeEpoch){
+          probeRunning=false;
+          drawConnection()
+        }
+      }
+    }
+    async function queueAlert(clean){
+      if(!offlineReady)throw Error('El almacenamiento local no está disponible. No cierres esta pestaña; permite el almacenamiento y vuelve a iniciar sesión con conexión.');
+      if(submitting)return;
+      submitting=true;
+      try{
+        await writeChain.catch(()=>{
+        });
+        const requestId=crypto.randomUUID();
+        const value={
+          key:offlineOwner+'|'+requestId,owner:offlineOwner,kind:'alert',requestId,capturedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(clean)),id:null,files:pictures.map(f=>({
+            key:crypto.randomUUID(),file:f
+          }))
+        };
+        // Guardar la cola y retirar el borrador en una única transacción.
+        await offlineTransaction('readwrite',s=>{
+          s.put(value);
+          s.delete(localDraftKey())
+        });
+        draft={
+        };
+        step=0;
+        pictures=[];
+        tab=D.u.views.includes('Seguimiento')?'Seguimiento':'Inicio';
+        render();
+        msg('Reporte guardado en el dispositivo. Pendiente de confirmación del servidor.');
+      }finally{
+        submitting=false
+      }
+      await syncOutbox();
+    }
+    async function uploadQueued(id,item){
+      const base64=await new Promise((ok,no)=>{
+        const r=new FileReader();
+        r.onload=()=>ok(r.result.split(',')[1]);
+        r.onerror=()=>no(r.error);
+        r.readAsDataURL(item.file)
+      });
+      return rpcOffline('upload',id,{
+        name:item.file.name,type:item.file.type,base64,clientKey:item.key
+      });
+    }
+    async function syncOutbox(){
+      if(preview||!offlineReady||!navigator.onLine||serverState!=='online'||syncing||!D)return;
+      syncing=true;
+      const owner=offlineOwner;
+      queueIssue='';
+      void showOfflineNotice();
+      let completed=0,lastId='',mailWarning='';
+      async function drain(){
+        for(const item of await localQueue()){
+          if(!navigator.onLine||serverState!=='online'||offlineOwner!==owner)return;
+          if(!item.id){
+            item.id=await rpcOffline('createAlert',item.data,item.requestId,item.capturedAt);
+            await localPut(item)
+          }
+          while(item.files.length){
+            await uploadQueued(item.id,item.files[0]);
+            item.files.shift();
+            await localPut(item);
+          }
+          try{
+            const m=await rpcOffline('alertMailStatus',item.id);
+            if(m.sent<m.expected||m.failed||m.uncertain)mailWarning=' · Hay notificaciones de correo por verificar en NOTIFICACIONES.';
+          }catch(e){
+            mailWarning=' · No se pudo confirmar el estado de los correos.'
+          }
+          await localDelete(item.key);
+          completed++;
+          lastId=item.id;
+        }
       }
       try{
-        const m=await rpcOffline('alertMailStatus',item.id);
-        if(m.sent<m.expected||m.failed||m.uncertain)mailWarning=' · Hay notificaciones de correo por verificar en NOTIFICACIONES.';
-      }catch(e){mailWarning=' · No se pudo confirmar el estado de los correos.'}
-      await localDelete(item.key);completed++;lastId=item.id;
-    }
-  }
-  try{
-    if(navigator.locks&&navigator.locks.request)await navigator.locks.request('oleolab-seguridad-sync-'+owner,{ifAvailable:true},async lock=>{if(lock)await drain()});
-    else await drain();
-    if(completed){
-      if(tab==='Inicio'||tab==='Seguimiento'){
-        try{D=await rpcOffline('data');if(offlineOwner===owner&&(tab==='Inicio'||tab==='Seguimiento'))render()}catch(e){}
+        if(navigator.locks&&navigator.locks.request)await navigator.locks.request('oleolab-seguridad-sync-'+owner,{
+          ifAvailable:true
+        },async lock=>{
+          if(lock)await drain()
+        });
+        else await drain();
+        if(completed){
+          if(tab==='Inicio'||tab==='Seguimiento'){
+            try{
+              D=await rpcOffline('data');
+              if(offlineOwner===owner&&(tab==='Inicio'||tab==='Seguimiento'))render()
+            }catch(e){
+            }
+          }
+          msg(completed+' reporte(s) sincronizados. Último folio: '+lastId+mailWarning);
+        }
+      }catch(e){
+        queueIssue='Pendiente; no se eliminaron los datos locales. '+(e.message||String(e));
+        msg(queueIssue)
       }
-      msg(completed+' reporte(s) sincronizados. Último folio: '+lastId+mailWarning);
+      finally{
+        syncing=false;
+        void showOfflineNotice()
+      }
     }
-  }catch(e){queueIssue='Pendiente; no se eliminaron los datos locales. '+(e.message||String(e));msg(queueIssue)}
-  finally{syncing=false;void showOfflineNotice()}
-}
-document.addEventListener('input',()=>{if(tab==='Nueva alerta')void saveOfflineDraft()});
-document.addEventListener('change',()=>{if(tab==='Nueva alerta')void saveOfflineDraft()});
-window.addEventListener('online',()=>{void checkConnection(true)});
-window.addEventListener('offline',()=>{probeEpoch++;probeRunning=false;serverState='offline';sessionKey=null;lastPulse=0;drawConnection();void saveOfflineDraft()});
-window.addEventListener('beforeunload',e=>{if(!preview&&(pendingWrites||submitting||(!offlineReady&&Object.keys(draft).length))){e.preventDefault();e.returnValue='';}});
-setInterval(()=>{if(!document.hidden)void checkConnection()},15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkConnection(true)});
-function auditTable(parent,headers,rows){
-  const wrap=el('div',undefined,'audit-table'),table=el('table'),head=el('thead'),tr=el('tr');
-  headers.forEach(h=>tr.append(el('th',h)));head.append(tr);table.append(head);
-  const body=el('tbody');rows.forEach(row=>{const r=el('tr');row.forEach(v=>{const td=el('td');if(v instanceof Node)td.append(v);else td.textContent=String(v??'');r.append(td)});body.append(r)});table.append(body);wrap.append(table);parent.append(wrap);
-}
-function auditDate(v){return v?new Date(v).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'—'}
-async function renderAudit(){
-  const s=section('Auditoría y control exclusivo');
-  s.append(el('p','Registro de actividad dentro de Seguridad Oleolab. La presencia se estima con la última señal; no se observa el momento exacto de cierre de pestaña o pérdida de red.'));
-  const refreshButton=button('Actualizar auditoría',()=>{render()});s.append(refreshButton);
-  try{
-    const p=await api('ownerPanel');if(tab!=='Auditoría'||!s.isConnected)return;
-    if(!p.initialized){s.append(el('p','TI debe ejecutar initializeV44 desde Apps Script.'));return}
-    s.append(el('h3','Sesiones recientes · '+p.sessions.filter(x=>x.online).length+' con señal reciente'));
-    auditTable(s,['Usuario','Rol','Inicio','Última señal','Minutos observados','Presencia','Dispositivo / navegador'],p.sessions.map(x=>[x.user,x.role,auditDate(x.start),auditDate(x.last),x.minutes,x.online?'Señal reciente':'Sin señal reciente',x.device]));
-    s.append(el('h3','Acciones recientes'));
-    auditTable(s,['Fecha','Usuario','Rol','Acción','Referencia'],p.logs);
-    s.append(el('h3','Alertas retiradas'));
-    auditTable(s,['Folio','Estado anterior','Fecha','Motivo','Acción'],p.deleted.map(x=>[x.id,x.status,auditDate(x.at),x.reason,button('Restaurar',async()=>{if(!window.confirm('¿Restaurar '+x.id+'?'))return;await api('restoreAlert',x.id);await refresh();msg('Alerta restaurada')})]));
-    s.append(el('small','Máximo 300 registros recientes por sección. Los registros completos se conservan en la base de datos privada.'));
-  }catch(e){if(s.isConnected)s.append(el('p',e.message||String(e)))}
-}
-login();initUpdate();
-</script></body></html>
+    document.addEventListener('input',()=>{
+      if(tab==='Nueva alerta')void saveOfflineDraft()
+    });
+    document.addEventListener('change',()=>{
+      if(tab==='Nueva alerta')void saveOfflineDraft()
+    });
+    window.addEventListener('online',()=>{
+      void checkConnection(true)
+    });
+    window.addEventListener('offline',()=>{
+      probeEpoch++;
+      probeRunning=false;
+      serverState='offline';
+      sessionKey=null;
+      lastPulse=0;
+      drawConnection();
+      void saveOfflineDraft()
+    });
+    window.addEventListener('beforeunload',e=>{
+      if(!preview&&(pendingWrites||submitting||(!offlineReady&&Object.keys(draft).length))){
+        e.preventDefault();
+        e.returnValue='';
+      }
+    });
+    setInterval(()=>{
+      if(!document.hidden)void checkConnection()
+    },15000);
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden)void checkConnection(true)
+    });
+    function auditTable(parent,headers,rows){
+      const wrap=el('div',undefined,'audit-table'),table=el('table'),head=el('thead'),tr=el('tr');
+      headers.forEach(h=>tr.append(el('th',h)));
+      head.append(tr);
+      table.append(head);
+      const body=el('tbody');
+      rows.forEach(row=>{
+        const r=el('tr');
+        row.forEach(v=>{
+          const td=el('td');
+          if(v instanceof Node)td.append(v);
+          else td.textContent=String(v??'');
+          r.append(td)
+        });
+        body.append(r)
+      });
+      table.append(body);
+      wrap.append(table);
+      parent.append(wrap);
+    }
+    function auditDate(v){
+      return v?new Date(v).toLocaleString('es-MX',{
+        timeZone:'America/Mexico_City'
+      }):'—'
+    }
+    async function renderAudit(){
+      const s=section('Auditoría y control exclusivo');
+      s.append(el('p','Registro de actividad dentro de Seguridad Oleolab. La presencia se estima con la última señal; no se observa el momento exacto de cierre de pestaña o pérdida de red.'));
+      const refreshButton=button('Actualizar auditoría',()=>{
+        render()
+      });
+      s.append(refreshButton);
+      try{
+        const p=await api('ownerPanel');
+        if(tab!=='Auditoría'||!s.isConnected)return;
+        if(!p.initialized){
+          s.append(el('p','TI debe ejecutar initializeV44 desde Apps Script.'));
+          return
+        }
+        s.append(el('h3','Sesiones recientes · '+p.sessions.filter(x=>x.online).length+' con señal reciente'));
+        auditTable(s,['Usuario','Rol','Inicio','Última señal','Minutos observados','Presencia','Dispositivo / navegador'],p.sessions.map(x=>[x.user,x.role,auditDate(x.start),auditDate(x.last),x.minutes,x.online?'Señal reciente':'Sin señal reciente',x.device]));
+        s.append(el('h3','Acciones recientes'));
+        auditTable(s,['Fecha','Usuario','Rol','Acción','Referencia'],p.logs);
+        s.append(el('h3','Alertas retiradas'));
+        auditTable(s,['Folio','Estado anterior','Fecha','Motivo','Acción'],p.deleted.map(x=>[x.id,x.status,auditDate(x.at),x.reason,button('Restaurar',async()=>{
+          if(!window.confirm('¿Restaurar '+x.id+'?'))return;
+          await api('restoreAlert',x.id);
+          await refresh();
+          msg('Alerta restaurada')
+        })]));
+        s.append(el('small','Máximo 300 registros recientes por sección. Los registros completos se conservan en la base de datos privada.'));
+      }catch(e){
+        if(s.isConnected)s.append(el('p',e.message||String(e)))
+      }
+    }
+    login();
+    initUpdate();
+</script>
+</body>
+</html>
