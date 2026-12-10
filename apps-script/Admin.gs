@@ -13,7 +13,7 @@ function userRow_(r){
 }
 
 function alertVersion_(r){
-  return JSON.stringify(r.slice(3,6));
+  return JSON.stringify(r.slice(3,7));
 }
 
 // Ejecutar una sola vez desde el editor con la cuenta propietaria.

@@ -22,29 +22,85 @@ function manager_(u){return ['Admin','Seguridad'].includes(u.role)}
 function safe_(s){s=String(s||'');return /^[=+@-]/.test(s)?"'"+s:s}
 function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('OLEOLAB | Seguridad').setFaviconUrl('https://raw.githubusercontent.com/mr-roberth/Seguridad/main/favicon.png')}
 function visible_(u,r){return manager_(u)||r[2]===u.email||r[4].split(',').includes(u.email)}
-function data(){const userRows=rows_('USUARIOS');const u=user_(userRows);const canFollow=u.views.includes('Seguimiento'),canDash=u.views.includes('Dashboard');const records=canFollow||canDash?rows_('ALERTAS').filter(r=>!r[7]):[];const alerts=canFollow?records.filter(r=>visible_(u,r)).map(r=>({id:r[0],created:r[1],author:r[2],status:r[3],owners:r[4],due:r[5],fields:JSON.parse(r[6])})):[];return {u,fields:u.views.includes('Nueva alerta')||canFollow?FIELDS:[],areas:u.views.includes('Nueva alerta')||canDash?rows_('CATALOGOS').map(r=>r[0]).filter(Boolean):[],users:u.role==='Admin'?userRows.map(userRow_):manager_(u)&&canFollow?userRows.filter(r=>r[3].toLowerCase()==='true').map(r=>r.slice(0,4)):[],alerts,summary:canDash?records.map(r=>({status:r[3],fields:((d)=>({area:d.area,turno:d.turno,evento:d.evento,severidad:d.severidad,fechaEvento:d.fechaEvento}))(JSON.parse(r[6]))})):[]}}
+function data() {
+  const userRows = rows_('USUARIOS'), u = user_(userRows);
+  const canFollow = u.views.includes('Seguimiento'), canDash = u.views.includes('Dashboard');
+  const records = canFollow || canDash ? rows_('ALERTAS').filter(r => !r[7]) : [];
+  const alerts = canFollow ? records.map(r => {
+    const full = visible_(u,r), f = JSON.parse(r[6]);
+    const fields = full ? f : {evento:f.evento,area:f.area,fechaEvento:f.fechaEvento,turno:f.turno,severidad:f.severidad};
+    return {id:r[0],created:r[1],author:full?r[2]:'',status:r[3],owners:full?r[4]:'',due:full?r[5]:'',fields,limited:!full,assigned:assigned45_(u,r)};
+  }) : [];
+  return {
+    u,
+    fields:u.views.includes('Nueva alerta')||canFollow?FIELDS:[],
+    areas:u.views.includes('Nueva alerta')||canDash?rows_('CATALOGOS').map(r=>r[0]).filter(Boolean):[],
+    users:u.role==='Admin'?userRows.map(userRow_):[],
+    alerts,
+    summary:canDash?records.map(r=>{
+      const f=JSON.parse(r[6]);
+      return {status:r[3],fields:{area:f.area,turno:f.turno,evento:f.evento,severidad:f.severidad,fechaEvento:f.fechaEvento,clasificacion:f.clasificacion,parte:f.parte,metricasSSO:f.metricasSSO||{}}};
+    }):[]
+  };
+}
 function createAlert(d,requestId,capturedAt){const u=user_();requireView_(u,'Nueva alerta');if(u.role==='Direccion')throw Error('Solo consulta');if(!d||typeof d!=='object')throw Error('Reporte inválido');const event=FIELDS.find(f=>f[0]==='evento');if(!event[2].includes(d.evento))throw Error('Tipo de evento inválido');const out={};for(const f of FIELDS){const [k,l,t,,m]=f;if(!applicable_(k,d))continue;let v=d[k];if(required_(f,d)&&(!v||Array.isArray(v)&&!v.length||typeof v==='string'&&!v.trim()))throw Error('Falta '+l);if(v==null||v===''||Array.isArray(v)&&!v.length)continue;if(Array.isArray(t)){if(m==='multi'){if(!Array.isArray(v)||v.some(x=>!t.includes(x))||!selectedValid_(k,v))throw Error('Revise '+l);v=[...new Set(v)]}else if(!t.includes(v))throw Error('Revise '+l)}else{if(typeof v!=='string'||v.length>5000)throw Error('Revise '+l);v=v.trim();if(t==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(v)||t==='time'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))throw Error('Fecha u hora inválida');if(t==='area'&&!rows_('CATALOGOS').some(r=>r[0]===v))throw Error('Área inválida')}out[k]=v;if(otherSelected_(v)){const detail=d[k+'Otro'];if(typeof detail!=='string'||!detail.trim()||detail.trim().length>500)throw Error('Especifica la opción Otro: '+l);out[k+'Otro']=detail.trim()}}const now=new Date();out.fechaReporte=Utilities.formatDate(now,'America/Mexico_City','yyyy-MM-dd');out.horaReporte=Utilities.formatDate(now,'America/Mexico_City','HH:mm:ss');out.aviso=[out.avisoNombre,out.avisoPuesto].filter(Boolean).join(' · ');if(requestId!=null&&!uuidOffline_(requestId))throw Error('Identificador de captura inválido');if(typeof capturedAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(capturedAt)&&!isNaN(Date.parse(capturedAt)))out.capturadoLocal=capturedAt;const id='SEG-'+(requestId||Utilities.getUuid());const lock=LockService.getScriptLock();lock.waitLock(10000);try{const current=user_();requireView_(current,'Nueva alerta');if(current.role==='Direccion'||current.email!==u.email)throw Error('Sin permiso');const prior=rows_('ALERTAS').find(r=>r[0]===id);if(prior){if(prior[2]!==u.email)throw Error('Identificador ocupado');if(prior[7])throw Error('Alerta eliminada por administración');}else{sheet_('ALERTAS').appendRow([id,now,u.email,'Abierto','','',JSON.stringify(out)]);}if(!rows_('SEGUIMIENTO').some(r=>r[0]===id))sheet_('SEGUIMIENTO').appendRow([id,now,u.email,'Abierto','Registro inicial']);SpreadsheetApp.flush()}finally{lock.releaseLock()}auditAction_(u,'Registro de alerta',id);try{autoAlertMail_(id)}catch(e){console.error('Notificación automática pendiente: '+id+' · '+e.message)}return id}
 function findRaw_(id){const records=rows_('ALERTAS');const i=records.findIndex(r=>r[0]===id);if(i<0)throw Error('No existe');return {i:i+2,r:records[i]}}
 function find_(id){const a=findRaw_(id);if(a.r[7])throw Error('Alerta eliminada por administración');return a}
-function detail(id){const u=user_();requireView_(u,'Seguimiento');const a=find_(id);if(!visible_(u,a.r))throw Error('Sin permiso');auditAction_(u,'Consulta de expediente',id);return {version:alertVersion_(a.r),history:rows_('SEGUIMIENTO').filter(r=>r[0]===id),photos:rows_('EVIDENCIAS').filter(r=>r[0]===id).map(r=>({id:r[3],name:r[4]}))}}
-function updateAlert(id,status,owners,due,note,expected){
-  if(!['Abierto','En proceso','Cerrado'].includes(status)||typeof note!=='string'||!note.trim()||typeof owners!=='string'||typeof due!=='string')throw Error('Datos inválidos');
+function detail(id) {
+  const u=user_();requireView_(u,'Seguimiento');
+  const a=find_(id);
+  const full=visible_(u,a.r), assigned=assigned45_(u,a.r);
+  auditAction_(u,full?'Consulta de expediente':'Consulta de resumen',id);
+  const f=JSON.parse(a.r[6]);
+  if(!full)return {limited:true,fields:{evento:f.evento,area:f.area,fechaEvento:f.fechaEvento,turno:f.turno,severidad:f.severidad},status:a.r[3],owners:'',due:'',canManage:false,canWork:false,canUpload:false,canNotify:false,history:[],photos:[]};
+  const canManage=u.role==='Admin', canWork=canManage||(assigned&&u.role!=='Direccion'&&a.r[3]!=='Cerrado');
+  const photos=rows_('EVIDENCIAS').filter(r=>r[0]===id).map(r=>({id:r[3],name:r[4],purpose:r[5]||'Inicial'}));
+  return {limited:false,fields:f,status:a.r[3],owners:a.r[4],due:a.r[5],version:alertVersion_(a.r),canManage,canWork,canUpload:canWork&&a.r[3]!=='Cerrado',canNotify:manager_(u),history:rows_('SEGUIMIENTO').filter(r=>r[0]===id),photos};
+}
+function updateAlert(id,status,owners,due,note,expected,metrics) {
+  if(!['Abierto','En proceso','Cerrado'].includes(status)||typeof note!=='string'||!note.trim()||note.length>5000||typeof owners!=='string'||typeof due!=='string')throw Error('Datos inválidos');
   const lock=LockService.getScriptLock();lock.waitLock(15000);
-  let u;
+  let u,record,added=[],closed=false,changedDue=false,revision,closureFiles=[],recipients=[];
   try{
     const users=rows_('USUARIOS');u=user_(users);requireView_(u,'Seguimiento');
-    const a=find_(id);
-    if(!manager_(u)&&!(u.role==='Responsable'&&a.r[4].split(',').includes(u.email)))throw Error('Sin permiso');
+    const a=find_(id), previous=emails45_(a.r[4]), admin=u.role==='Admin';
+    if(!admin&&(!assigned45_(u,a.r)||u.role==='Direccion'||a.r[3]==='Cerrado'||status==='Abierto'))throw Error('Sin permiso para esta acción');
     if(expected!==alertVersion_(a.r))throw Error('Otro usuario modificó el expediente. Vuelve a abrirlo antes de guardar.');
-    if(!manager_(u)){owners=a.r[4];due=a.r[5];if(status==='Cerrado')throw Error('Cierre reservado a Seguridad');}
-    else{const valid=users.filter(r=>r[3].toLowerCase()==='true').map(r=>r[0]);if(owners.split(',').filter(Boolean).some(x=>!valid.includes(x)))throw Error('Responsable inválido');}
-    sheet_('ALERTAS').getRange(a.i,4,1,3).setValues([[status,owners,safe_(due)]]);
+    if(!admin){owners=a.r[4];due=a.r[5];}
+    const next=emails45_(owners);
+    if(admin){
+      const eligible=users.filter(r=>r[3].toLowerCase()==='true'&&r[2]!=='Direccion'&&views_(r).includes('Seguimiento')).map(r=>r[0].toLowerCase());
+      if(next.some(x=>!eligible.includes(x)))throw Error('El responsable debe estar activo y tener acceso a Seguimiento');
+      if(due&&!validDate45_(due))throw Error('Fecha compromiso inválida');
+    }
+    const f=JSON.parse(a.r[6]);
+    if(admin&&metrics!==undefined&&f.evento==='ACCIDENTE DE TRABAJO')f.metricasSSO=validateMetrics45_(metrics);
+    closed=status==='Cerrado'&&a.r[3]!=='Cerrado';
+    if(closed){
+      closureFiles=rows_('EVIDENCIAS').filter(r=>r[0]===id&&r[5]==='Seguimiento'&&(admin||r[2]===u.email));
+      if(!closureFiles.length)throw Error('Guarda al menos una evidencia de seguimiento antes de cerrar.');
+      recipients=users.filter(r=>r[3].toLowerCase()==='true'&&r[2]==='Admin'&&/@oleolab\.mx$/i.test(r[0])).map(r=>r[0].toLowerCase());
+    }
+    added=next.filter(x=>!previous.includes(x));changedDue=admin&&due!==a.r[5];
+    if(status==='Cerrado'&&added.length)throw Error('No se pueden asignar nuevos responsables a una alerta cerrada.');
+    revision=Utilities.getUuid();f._revision=revision;
+    const sh=sheet_('ALERTAS');
+    sh.getRange(a.i,6).setNumberFormat('@');
+    sh.getRange(a.i,4,1,4).setValues([[status,next.join(','),safe_(due),JSON.stringify(f)]]);
     sheet_('SEGUIMIENTO').appendRow([id,new Date(),u.email,status,safe_(note)]);
     SpreadsheetApp.flush();
+    record=[id,a.r[1],a.r[2],status,next.join(','),due,JSON.stringify(f)];
   }finally{lock.releaseLock()}
-  auditAction_(u,'Actualización de seguimiento',id);
+  auditAction_(u,closed?'Cierre de alerta':'Actualización de seguimiento',id);
+  const warnings=[];
+  if(added.length||changedDue&&record[3]!=='Cerrado'){
+    const to=changedDue?emails45_(record[4]):added;
+    try{if(!workflowMail45_(record,u,note,to,'Asignación',revision,[]))warnings.push('asignación')}catch(e){warnings.push('asignación');console.error(e.message)}
+  }
+  if(closed){try{if(!workflowMail45_(record,u,note,recipients,'Cierre',revision,closureFiles))warnings.push('cierre')}catch(e){warnings.push('cierre');console.error(e.message)}}
+  return {saved:true,warnings};
 }
-function upload(id,file){const u=user_(),a=find_(id);if(!(u.views.includes('Seguimiento')&&visible_(u,a.r)||u.views.includes('Nueva alerta')&&a.r[2]===u.email)||u.role==='Direccion')throw Error('Sin permiso');if(!file||!['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime','video/3gpp'].includes(file.type)||typeof file.base64!=='string'||file.base64.length>13981016)throw Error('Formato o tamaño no admitido (10 MB)');const bytes=Utilities.base64Decode(file.base64);if(!bytes.length||bytes.length>10485760)throw Error('Máximo 10 MB');const lock=LockService.getScriptLock();lock.waitLock(10000);try{const current=user_(),latest=find_(id);if(!(current.views.includes('Seguimiento')&&visible_(current,latest.r)||current.views.includes('Nueva alerta')&&latest.r[2]===current.email)||current.role==='Direccion')throw Error('Sin permiso');const folder=DriveApp.getFolderById(P.getProperty('FOLDER'));const key=file.clientKey;if(key!=null&&!uuidOffline_(key))throw Error('Identificador de evidencia inválido');const filename=id+'-'+(key||Utilities.getUuid());const previous=key?folder.getFilesByName(filename):null;const found=previous&&previous.hasNext()?previous.next():null;const records=rows_('EVIDENCIAS').filter(r=>r[0]===id);if(found&&records.some(r=>r[3]===found.getId()))return true;if(records.length>=5)throw Error('Máximo 5 archivos por alerta');const f=found||folder.createFile(Utilities.newBlob(bytes,file.type,filename));sheet_('EVIDENCIAS').appendRow([id,new Date(),u.email,f.getId(),safe_(file.name)]);auditAction_(u,'Carga de evidencia',id);SpreadsheetApp.flush();return true}finally{lock.releaseLock()}}
+function upload(id,file){const u=user_(),a=find_(id);if(!canUpload45_(u,a.r,file))throw Error('Sin permiso para cargar evidencia');if(!file||!['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime','video/3gpp'].includes(file.type)||typeof file.base64!=='string'||file.base64.length>13981016)throw Error('Formato o tamaño no admitido (10 MB)');const bytes=Utilities.base64Decode(file.base64);if(!bytes.length||bytes.length>10485760)throw Error('Máximo 10 MB');const lock=LockService.getScriptLock();lock.waitLock(10000);try{const current=user_(),latest=find_(id);if(!canUpload45_(current,latest.r,file))throw Error('Sin permiso para cargar evidencia');if(sheet_('EVIDENCIAS').getRange(1,6).getDisplayValue()!=='Etapa')throw Error('Ejecuta initializeV45 antes de registrar evidencias');const folder=DriveApp.getFolderById(P.getProperty('FOLDER'));const key=file.clientKey;if(key!=null&&!uuidOffline_(key))throw Error('Identificador de evidencia inválido');const filename=id+'-'+(key||Utilities.getUuid());const previous=key?folder.getFilesByName(filename):null;const found=previous&&previous.hasNext()?previous.next():null;const records=rows_('EVIDENCIAS').filter(r=>r[0]===id);if(found&&records.some(r=>r[3]===found.getId()))return true;const purpose=file.purpose==='Seguimiento'?'Seguimiento':'Inicial';if(records.filter(r=>(r[5]||'Inicial')===purpose).length>=5)throw Error('Máximo 5 archivos por etapa');const f=found||folder.createFile(Utilities.newBlob(bytes,file.type,filename));sheet_('EVIDENCIAS').appendRow([id,new Date(),u.email,f.getId(),safe_(file.name),purpose]);auditAction_(u,'Carga de evidencia',id);SpreadsheetApp.flush();return true}finally{lock.releaseLock()}}
 function photo(id,file){const u=user_();requireView_(u,'Seguimiento');const a=find_(id);if(!visible_(u,a.r)||!rows_('EVIDENCIAS').some(r=>r[0]===id&&r[3]===file))throw Error('Sin permiso');const b=DriveApp.getFileById(file).getBlob();auditAction_(u,'Consulta de evidencia',id);return 'data:'+b.getContentType()+';base64,'+Utilities.base64Encode(b.getBytes())}
 function saveUser(email,name,role,active,views,expected){
   if(typeof email!=='string'||typeof name!=='string'||!name.trim()||name.length>180)throw Error('Nombre o correo inválido');

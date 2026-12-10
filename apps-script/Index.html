@@ -1370,6 +1370,19 @@
       }
     }
 
+
+/* Dashboard interno y panel de asignaciones v4.5 */
+.sso-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.sso-kpis .kpi strong{font-size:clamp(16px,3vw,26px)}
+.sso-bar-row{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:10px;align-items:center;margin:9px 0}
+.sso-bar-row strong{text-align:right;color:var(--forest)}
+.sso-track{height:9px;background:#e8efeb;border-radius:10px;overflow:hidden;margin:4px 0}
+.sso-fill{height:100%;background:#087a50;border-radius:10px}
+.sso-fill.previous{background:#879b91}
+.sso-compare{display:grid;grid-template-columns:42px 1fr 1fr;align-items:center;gap:10px;margin:8px 0}
+.chartgrid .case-block{margin:0}
+@media(max-width:480px){.sso-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -1384,7 +1397,7 @@
 <div class="head-tools">
 <div id="offlineNotice" hidden role="status" aria-live="polite">
 </div>
-<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.1.0</button>
+<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.5.0</button>
 <button class="head-btn" id="account" hidden>Cuenta</button>
 </div>
 </header>
@@ -1401,7 +1414,7 @@
 <footer>OLEOLAB · Sistema interno de seguridad</footer>
 <script>
     let D,tab='Inicio',activeActions=0;
-    const APP_BUILD=40100,APP_VERSION='4.4.1';
+    const APP_BUILD=40100,APP_VERSION='4.5.0';
     let nextRelease=null,checking=false;
     const preview=!(typeof google!=='undefined'&&google.script&&google.script.run);
     const $=id=>document.getElementById(id);
@@ -1490,6 +1503,7 @@
       let n=$('nav');
       n.replaceChildren();
       let tabs=['Inicio',...D.u.views];
+      if(D.u.views.includes('Seguimiento'))tabs.push('Mis asignadas');
       if(D.u.owner)tabs.push('Auditoría');
       if(!tabs.includes(tab))tab='Inicio';
       $('account').hidden=false;
@@ -1508,7 +1522,7 @@
       };
       tabs.forEach(t=>{
         let b=button('',()=>go(t));
-        b.append(icon(t),el('span',t));
+        b.append(icon(t==='Mis asignadas'?'Seguimiento':t==='Auditoría'?'Escudo':t),el('span',t));
         if(t===tab)b.className='active';
         n.append(b)
       });
@@ -1517,6 +1531,7 @@
       if(tab==='Dashboard')dashboard();
       if(tab==='Nueva alerta')newAlert();
       if(tab==='Seguimiento')listing();
+      if(tab==='Mis asignadas')listing(true);
       if(tab==='Usuarios')users();
       if(tab==='Auditoría'&&D.u.owner)void renderAudit();
       if(!preview){
@@ -1582,51 +1597,77 @@
         content.replaceChildren(el('div',e.message||String(e),'empty'))
       }
     }
-    function dashboard(){
-      if(!D.u.views.includes('Dashboard'))return;
-      historical();
-      let s=section('Seguimiento de alertas de la app');
-      if(preview){
-        s.append(el('div','Sin datos conectados.','empty'));
-        return
-      }
-      let f=el('div',undefined,'fields'),a=select(['Todas las áreas',...D.areas]),st=select(['Todos los estatus','Abierto','En proceso','Cerrado']),month=el('input');
-      month.type='month';
-      field(f,'Área',a);
-      field(f,'Estatus',st);
-      field(f,'Mes del evento',month);
-      s.append(f);
-      let p=el('div');
-      s.append(p);
-      function draw(){
-        p.replaceChildren();
-        let r=D.summary.filter(x=>(a.selectedIndex===0||x.fields.area===a.value)&&(st.selectedIndex===0||x.status===st.value)&&(!month.value||x.fields.fechaEvento.startsWith(month.value)));
-        let c=el('div',undefined,'cards');
-        [['Total',r.length],...['Abierto','En proceso','Cerrado'].map(k=>[k,r.filter(x=>x.status===k).length]),['Severidad 4–5',r.filter(x=>Number(x.fields.severidad)>=4).length],['% cierre',r.length?Math.round(r.filter(x=>x.status==='Cerrado').length/r.length*100)+'%':'0%']].forEach(([k,v])=>{
-          let b=el('div',undefined,'kpi');
-          b.append(el('small',k),el('strong',String(v)));
-          c.append(b)
-        });
-        p.append(c);
-        for(let [k,l] of [['area','Área'],['evento','Tipo de evento'],['turno','Turno'],['severidad','Severidad'],['fechaEvento','Mes']]){
-          p.append(el('h3',l));
-          let counts={
-          };
-          r.forEach(x=>{
-            let v=x.fields[k]||'Sin dato';
-            if(k==='fechaEvento')v=v.slice(0,7);
-            counts[v]=(counts[v]||0)+1
-          });
-          Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([name,v])=>{
-            p.append(el('div',name+' · '+v));
-            let b=el('div',undefined,'bar');
-            b.style.width=(100*v/Math.max(1,r.length))+'%';
-            p.append(b)
-          })
-        }
-      }[a,st,month].forEach(x=>x.onchange=draw);
-      draw()
-    }
+function dashboard(){
+  if(!D.u.views.includes('Dashboard'))return;
+  const s=section('Dashboard de seguridad industrial');
+  s.append(el('small','Accidentabilidad · prevención · seguimiento | Datos de Seguridad Oleolab'));
+  if(preview){s.append(el('div','Sin datos conectados.','empty'));return;}
+  const source=D.summary||[];
+  const monthNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const weekdays=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+  const seniority=['0 a 3 meses','3 a 6 meses','6 a 12 meses','1 a 2 años','2 a 3 años','3 a 5 años','5 a 10 años','10 años o más','Sin clasificar'];
+  const zones=['Cabeza y rostro','Cuello','Hombros y brazos','Torso','Manos y muñecas','Cadera','Piernas y rodillas','Tobillos y pies','Múltiples / otros','Sin clasificar'];
+  const mapZones={'CABEZA O ROSTRO':zones[0],OJOS:zones[0],CUELLO:zones[1],'BRAZO U HOMBRO':zones[2],ESPALDA:zones[3],'PECHO O ABDOMEN':zones[3],'MANOS O DEDOS':zones[4],'PIERNA O RODILLA':zones[6],'PIE O TOBILLO':zones[7],OTRA:zones[8]};
+  function date(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return null;const d=new Date(v+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v?d:null;}
+  function week(d){const t=new Date(d);t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const start=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-start)/86400000+1)/7);}
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const thisYear=Number(today.slice(0,4));
+  const rows=source.map(x=>({...x,d:date(x.fields.fechaEvento)}));
+  const years=[...new Set([thisYear,...rows.filter(x=>x.d).map(x=>x.d.getUTCFullYear())])].sort((a,b)=>b-a);
+  const controls=el('div',undefined,'sso-filters');
+  const year=select(years.map(String)),month=select(['Todos',...monthNames]),wk=select(['Todas',...Array.from({length:53},(_,i)=>String(i+1))]);
+  const area=select(['Todas',...new Set([...(D.areas||[]),...rows.map(x=>x.fields.area).filter(Boolean)])]);
+  const status=select(['Todos','Abierto','En proceso','Cerrado']);
+  [['Año',year],['Mes',month],['Semana ISO',wk],['Área',area],['Estatus',status]].forEach(([l,x])=>field(controls,l,x));
+  s.append(controls);
+  const output=el('div');s.append(output);
+  function counts(items,get,keys=[]){const m=new Map(keys.map(k=>[k,0]));items.forEach(x=>{const values=[...new Set([].concat(get(x)||'Sin clasificar'))];values.forEach(v=>m.set(v,(m.get(v)||0)+1));});return [...m];}
+  function chart(parent,title,series){
+    const panel=caseBlock(parent,title,'Dashboard'),max=Math.max(1,...series.map(x=>x[1]));
+    if(!series.length){panel.append(el('p','Sin datos en el periodo.'));return;}
+    series.forEach(([name,n])=>{
+      const row=el('div',undefined,'sso-bar-row'),left=el('div'),track=el('div',undefined,'sso-track'),bar=el('div',undefined,'sso-fill');
+      left.append(el('small',name));bar.style.width=(100*n/max)+'%';track.append(bar);left.append(track);row.append(left,el('strong',String(n)));panel.append(row);
+    });
+  }
+  function draw(){
+    output.replaceChildren();
+    const y=Number(year.value);
+    const common=x=>(area.value==='Todas'||x.fields.area===area.value)&&(status.value==='Todos'||x.status===status.value)&&x.d&&(month.value==='Todos'||monthNames[x.d.getUTCMonth()]===month.value)&&(wk.value==='Todas'||String(week(x.d))===wk.value);
+    const filtered=rows.filter(x=>common(x)&&x.d.getUTCFullYear()===y);
+    const accidents=filtered.filter(x=>x.fields.evento==='ACCIDENTE DE TRABAJO');
+    const metrics=x=>x.fields.metricasSSO||{};
+    const known=accidents.filter(x=>Number.isInteger(metrics(x).days)&&metrics(x).days>=0);
+    const lost=known.filter(x=>metrics(x).days>0).length,zero=known.length-lost,unknown=accidents.length-known.length;
+    const cap=accidents.filter(x=>['Sí','No'].includes(metrics(x).incapacitating)),incap=cap.filter(x=>metrics(x).incapacitating==='Sí').length;
+    const last=accidents.map(x=>x.d).sort((a,b)=>b-a)[0];
+    const days=last?Math.max(0,Math.floor((date(today)-last)/86400000)):null;
+    const kpis=el('div',undefined,'cards sso-kpis');
+    const sum=known.reduce((n,x)=>n+metrics(x).days,0);
+    const values=[['Total accidentes',accidents.length],['Con días perdidos',unknown?lost+' confirmados':lost],['Sin días perdidos',unknown?zero+' confirmados':zero],['Días de incapacidad',known.length?sum+(unknown?' (parcial)':''):accidents.length?'Sin dato':0],['Accidentes incapacitantes',cap.length<accidents.length?incap+' confirmados':incap],['Último accidente del filtro',last?last.toISOString().slice(0,10):'—'],['Días desde el último del filtro',days===null?'—':days]];
+    values.forEach(([l,v])=>{const k=el('div',undefined,'kpi');k.append(el('small',l),el('strong',String(v)));kpis.append(k)});
+    output.append(kpis,el('small','Días perdidos sin dato: '+unknown+' · Incapacidad sin confirmar: '+(accidents.length-cap.length)+'. Los valores faltantes no se cuentan como cero; los días desde el último accidente corresponden al filtro seleccionado.'));
+    const operational=caseBlock(output,'Alertas de la app','Seguimiento'),ops=el('div',undefined,'cards');
+    [['Total alertas',filtered.length],['Abiertas',filtered.filter(x=>x.status==='Abierto').length],['En proceso',filtered.filter(x=>x.status==='En proceso').length],['Cerradas',filtered.filter(x=>x.status==='Cerrado').length]].forEach(([l,n])=>{const k=el('div',undefined,'kpi');k.append(el('small',l),el('strong',String(n)));ops.append(k)});
+    operational.append(ops);
+    const grid=el('div',undefined,'chartgrid');output.append(grid);
+    const monthly=caseBlock(grid,'Accidentes por mes · comparativo anual','Dashboard');
+    monthly.append(el('small',y+' (verde) · '+(y-1)+' (gris). Mismos filtros para ambos años.'));
+    const previous=rows.filter(x=>common(x)&&x.d.getUTCFullYear()===y-1&&x.fields.evento==='ACCIDENTE DE TRABAJO');
+    const pairs=monthNames.map((l,i)=>[l,accidents.filter(x=>x.d.getUTCMonth()===i).length,previous.filter(x=>x.d.getUTCMonth()===i).length]);
+    const max=Math.max(1,...pairs.flatMap(x=>x.slice(1)));
+    pairs.forEach(([l,a,b])=>{const line=el('div',undefined,'sso-compare');line.append(el('small',l));[a,b].forEach((n,i)=>{const side=el('div'),track=el('div',undefined,'sso-track'),bar=el('div',undefined,'sso-fill'+(i?' previous':''));bar.style.width=100*n/max+'%';track.append(bar);side.append(track,el('small',String(n)));line.append(side)});monthly.append(line)});
+    chart(grid,'Accidentes por área / departamento',counts(accidents,x=>x.fields.area).sort((a,b)=>b[1]-a[1]));
+    chart(grid,'Accidentes por turno',counts(accidents,x=>({'MAÑANA':'Matutino','TARDE':'Vespertino','NOCHE':'Nocturno'})[x.fields.turno],['Matutino','Vespertino','Nocturno','Sin clasificar']));
+    chart(grid,'Clasificación de accidentes',counts(accidents,x=>metrics(x).classification,['Pérdida de material','Lesión menor','Incapacitante','Otro','Sin clasificar']));
+    chart(grid,'Accidentes por antigüedad',counts(accidents,x=>metrics(x).seniority,seniority));
+    chart(grid,'Accidentes por día de la semana',counts(accidents,x=>weekdays[(x.d.getUTCDay()+6)%7],weekdays));
+    chart(grid,'Accidentes por zona corporal',counts(accidents,x=>{const p=[...new Set([].concat(x.fields.parte||[]).map(k=>mapZones[k]||zones[8]))];return p.length>1?zones[8]:p[0]||'Sin clasificar';},zones));
+    output.append(el('small','Zona corporal: un accidente se cuenta una vez. Si tiene varias zonas se clasifica como múltiples / otros. Las métricas definitivas las captura un administrador en el expediente.'));
+  }
+  [year,month,wk,area,status].forEach(x=>x.onchange=draw);
+  draw();
+}
     const icons={
       Inicio:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>','Nueva alerta':'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',Seguimiento:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/>',Dashboard:'<path d="M4 19V5M4 19h17M8 15v-4M13 15V7M18 15v-7"/>',Usuarios:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/>'
     };
@@ -1657,6 +1698,7 @@
         q.append(b)
       }
       $('view').append(q);
+      if(!preview&&D.u.views.includes('Seguimiento')){const mine=(D.alerts||[]).filter(a=>a.assigned&&a.status!=='Cerrado');const p=section('Mis pendientes');p.append(el('p',mine.length+' alerta(s) asignada(s) por atender'),button('Ver mis asignadas',()=>go('Mis asignadas')));}
       if(!D.u.views.includes('Dashboard'))return;
       let s=section('Resumen de alertas'),c=el('div',undefined,'cards');
       for(let t of ['Abierto','En proceso','Cerrado']){
@@ -1919,12 +1961,14 @@
         });
         let r=el('div',undefined,'wide');
         r.append(el('h3','Resumen del reporte'));
-        for(let f of D.fields){
-          let [k,l]=f;
-          if(!applicable_(k,draft)||!draft[k]||Array.isArray(draft[k])&&!draft[k].length)continue;
-          r.append(el('small',l),el('p',Array.isArray(draft[k])?draft[k].join(', '):draft[k]));
-          if(otherSelected(k,draft[k]))r.append(el('small',otherLabel(k)),el('p',draft[k+'Otro']||'—'))
+        const review = {};
+        for (const f of D.fields) {
+          const k = f[0];
+          if (!applicable_(k,draft) || !draft[k] || Array.isArray(draft[k]) && !draft[k].length) continue;
+          review[k] = draft[k];
+          if (otherSelected(k,draft[k])) review[k+'Otro'] = draft[k+'Otro'] || '—';
         }
+        caseDetails(r,{fields:review});
         r.append(el('small','La fecha y hora del reporte se registran automáticamente al enviar.'));
         g.append(r)
       }
@@ -1994,32 +2038,27 @@
         name:f.name,type:f.type,base64
       })
     }
-    function listing(){
-      let s=section('Seguimiento de alertas');
-      if(preview||!D.alerts.length){
-        let e=el('div',preview?'Sin conexión a la base de datos.':'No hay alertas registradas.','empty');
-        e.prepend(icon('Seguimiento'));
-        s.append(e);
-        return
+    function listing(mine=false){
+      const s=section(mine?'Mis alertas asignadas':'Seguimiento de alertas');
+      const all=(D.alerts||[]).filter(a=>!mine||a.assigned);
+      s.append(el('small',mine?'Gestiona tus compromisos, carga evidencias y cierra los expedientes asignados.':'Los expedientes de terceros se muestran con datos generales; la información sensible se reserva a usuarios autorizados.'));
+      if(mine){
+        const c=el('div',undefined,'cards');
+        ['Abierto','En proceso','Cerrado'].forEach(t=>{const k=el('div',undefined,'kpi');k.append(el('small',t),el('strong',String(all.filter(a=>a.status===t).length)));c.append(k)});s.append(c);
       }
-      let q=el('input');
-      q.placeholder='Buscar folio, área, evento o responsable';
-      let st=select(['Todos','Abierto','En proceso','Cerrado']);
-      const filters=el('div',undefined,'case-list-filters');
-      filters.append(q,st);
-      s.append(filters);
-      let p=el('div');
-      s.append(p);
+      const q=el('input');q.placeholder='Buscar folio, área o evento';
+      const st=select(['Todos','Abierto','En proceso','Cerrado']),filters=el('div',undefined,'case-list-filters');filters.append(q,st);s.append(filters);
+      const p=el('div');s.append(p);
       function draw(){
         p.replaceChildren();
-        D.alerts.filter(a=>(st.selectedIndex===0||a.status===st.value)&&[a.id,a.fields.area,a.fields.evento,a.owners].join(' ').toLowerCase().includes(q.value.toLowerCase())).forEach(a=>{
-          let b=el('div',undefined,'entry');
-          b.append(el('h3',a.fields.evento+' · '+a.fields.area),el('span',a.status,'status '+a.status),el('p',a.id+' | Severidad '+a.fields.severidad),el('p','Responsables: '+(a.owners||'Sin asignar')),button('Ver expediente',()=>openAlert(a)));
-          p.append(b)
-        })
+        const matches=all.filter(a=>(st.selectedIndex===0||a.status===st.value)&&[a.id,a.fields.area,a.fields.evento,a.owners].join(' ').toLowerCase().includes(q.value.toLowerCase()));
+        if(!matches.length)p.append(el('div','No hay alertas para mostrar.','empty'));
+        matches.forEach(a=>{const b=el('div',undefined,'entry');b.append(el('h3',(a.fields.evento||'Sin clasificar')+' · '+(a.fields.area||'Sin área')),el('span',a.status,'status '+a.status),el('p',a.id+' | Severidad '+(a.fields.severidad||'—')));
+          if(!a.limited)b.append(el('p','Responsables: '+(a.owners||'Sin asignar')),el('p','Compromiso: '+(a.due||'Sin definir')));
+          b.append(button(a.limited?'Ver resumen':'Ver expediente',()=>openAlert(a)));p.append(b);
+        });
       }
-      q.oninput=st.onchange=draw;
-      draw()
+      q.oninput=st.onchange=draw;draw();
     }
 
     // -----------------------------------------------------------------------------
@@ -2101,6 +2140,8 @@
     }
 
     async function openAlert(a) {
+      const d = await api('detail', a.id);
+      a = {...a,fields:d.fields,status:d.status,owners:d.owners,due:d.due,limited:d.limited};
       $('view').replaceChildren();
       const s = section('Expediente de seguridad');
       s.classList.add('case-detail');
@@ -2114,7 +2155,6 @@
       subtitle.append(icon('Seguimiento'), el('span', [a.fields.evento, a.fields.area].filter(Boolean).join(' · ')));
       s.append(subtitle);
 
-      const d = await api('detail', a.id);
       const toolbar = el('div', undefined, 'ui-actions case-toolbar');
       const back = button('Volver', render);
       back.classList.add('secondary');
@@ -2135,6 +2175,7 @@
       }
       s.append(toolbar);
       caseDetails(s, a);
+      if(d.limited){s.append(el('small','Consulta general. Los datos personales, historial y evidencias requieren autorización.'));return;}
 
       // Evidencias existentes y carga de archivos.
       const evidence = caseBlock(s, 'Evidencias', 'Camara');
@@ -2159,9 +2200,9 @@
       }
       evidence.append(filesBar, previewArea);
 
-      if (D.u.role !== 'Direccion') {
+      if (d.canUpload) {
         const files = [];
-        const remaining = Math.max(0, 5 - d.photos.length);
+        const remaining = Math.max(0, 5 - d.photos.filter(f=>f.purpose==='Seguimiento').length);
         if (remaining) {
           mediaPicker(evidence, files, () => {
           }, remaining);
@@ -2169,7 +2210,7 @@
           actions.append(button('Guardar evidencias', async () => {
             if (!files.length) throw Error('Selecciona evidencia');
             while (files.length) {
-              await sendPhoto(a.id, files[0]);
+              await sendFollowPhoto45(a.id, files[0]);
               files.shift();
             }
             await openAlert(a);
@@ -2195,12 +2236,12 @@
       history.append(timeline);
 
       // Acciones correctivas y responsables.
-      const manager = ['Admin', 'Seguridad'].includes(D.u.role);
-      if (manager || D.u.role === 'Responsable' && a.owners.split(',').includes(D.u.email)) {
+      const manager = d.canManage;
+      if (d.canWork) {
         const follow = caseBlock(s, 'Actualizar seguimiento', 'Seguimiento');
         const form = el('div', undefined, 'case-form');
-        const status = select(manager ? ['Abierto', 'En proceso', 'Cerrado'] : ['Abierto', 'En proceso']);
-        status.value = a.status;
+        const status = select(manager ? ['Abierto', 'En proceso', 'Cerrado'] : ['En proceso', 'Cerrado']);
+        status.value = !manager && a.status==='Abierto'?'En proceso':a.status;
         const owners = el('input');
         owners.value = a.owners;
         owners.disabled = !manager;
@@ -2210,12 +2251,12 @@
         due.disabled = !manager;
         const note = el('textarea');
         field(form, 'Estatus', status);
-        field(form, 'Fecha compromiso', due);
+        if(manager)field(form, 'Fecha compromiso', due);
 
         if (manager) {
           const sel = el('select');
           sel.multiple = true;
-          D.users.filter(r => r[3].toLowerCase() === 'true').forEach(r => {
+          D.users.filter(r => r[3].toLowerCase() === 'true' && r[2]!=='Direccion' && (r[2]==='Admin'||String(r[4]).split(',').includes('Seguimiento'))).forEach(r => {
             const o = el('option', r[1] + ' · ' + r[0]);
             o.value = r[0];
             o.selected = a.owners.split(',').includes(r[0]);
@@ -2225,17 +2266,21 @@
           field(form, 'Responsables (selección múltiple)', sel).classList.add('wide');
         }
         field(form, 'Acción correctiva / comentario', note).classList.add('wide');
+        let metricsReader;
+        if(manager&&a.fields.evento==='ACCIDENTE DE TRABAJO')metricsReader=metricsForm45(form,a.fields.metricasSSO||{});
         follow.append(form);
+        if(!manager)follow.append(el('small','Para cerrar, guarda primero una evidencia de seguimiento y describe la acción correctiva.'));
         const actions = el('div', undefined, 'ui-actions');
         actions.append(button('Guardar seguimiento', async () => {
-          await api('updateAlert', a.id, status.value, owners.value, due.value, note.value, d.version);
-          await refresh();
+          const args=[a.id,status.value,owners.value,due.value,note.value,d.version];if(metricsReader)args.push(metricsReader());
+          const result=await api('updateAlert',...args);
+          await refresh();msg(result.warnings&&result.warnings.length?'Seguimiento guardado. Revisa correos en NOTIFICACIONES: '+result.warnings.join(', '):'Seguimiento guardado correctamente');
         }));
         follow.append(actions);
       }
 
       // Notificación manual y acceso a WhatsApp.
-      if (manager) {
+      if (d.canNotify) {
         const notify = caseBlock(s, 'Comunicación', 'Correo');
         const emails = el('input');
         emails.placeholder = 'correos autorizados separados por coma';
@@ -2253,6 +2298,27 @@
         actions.append(link);
         notify.append(actions);
       }
+    }
+
+
+    // Evidencias de seguimiento: identificador estable mientras se reintenta el archivo.
+    const followKeys45=new WeakMap();
+    async function sendFollowPhoto45(id,file){
+      if(!followKeys45.has(file))followKeys45.set(file,crypto.randomUUID());
+      const base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file);});
+      return api('upload',id,{name:file.name,type:file.type,base64,clientKey:followKeys45.get(file),purpose:'Seguimiento'});
+    }
+    function metricsForm45(form,m){
+      const title=el('h3','Indicadores definitivos de accidentabilidad','wide');form.append(title);
+      const days=el('input');days.type='number';days.min='0';days.step='1';days.placeholder='Sin dato';days.value=m.days==null?'':String(m.days);
+      const inc=select(['','Sí','No']);inc.value=m.incapacitating||'';
+      const cls=select(['','Pérdida de material','Lesión menor','Incapacitante','Otro']);cls.value=m.classification||'';
+      const senior=select(['','0 a 3 meses','3 a 6 meses','6 a 12 meses','1 a 2 años','2 a 3 años','3 a 5 años','5 a 10 años','10 años o más']);senior.value=m.seniority||'';
+      field(form,'Días de incapacidad confirmados (0 si no hubo)',days);
+      field(form,'Accidente incapacitante confirmado',inc);
+      field(form,'Clasificación definitiva',cls);
+      field(form,'Antigüedad al ocurrir el evento',senior);
+      return ()=>({days:days.value,incapacitating:inc.value,classification:cls.value,seniority:senior.value});
     }
 
     function users(){
