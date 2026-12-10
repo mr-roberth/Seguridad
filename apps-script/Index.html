@@ -1383,6 +1383,47 @@
 .chartgrid .case-block{margin:0}
 @media(max-width:480px){.sso-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Dashboard ejecutivo v4.5.1 */
+.dash-451 .sso-filters { margin: 20px 0; }
+.dash-kpis451 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+.dash-kpi451 { min-width:0; border:1px solid #dfe9e3; border-radius:15px; background:#fff; padding:14px 16px; box-shadow:0 4px 14px #07372808; }
+.dash-kpi-head451 { display:flex; gap:9px; align-items:center; font-size:12px; font-weight:650; color:#425c50; min-height:36px; }
+.dash-kpi-icon451 { display:grid; place-items:center; width:34px; height:34px; flex:none; border-radius:10px; }
+.dash-kpi-icon451.teal { background:#e3f4eb; color:#087a50; }
+.dash-kpi-icon451.rose { background:#fcecef; color:#ae4560; }
+.dash-kpi-icon451.amber { background:#fff3d8; color:#98640c; }
+.dash-kpi-icon451.blue { background:#e9f0fb; color:#426fa4; }
+.dash-kpi451 strong { display:block; font-size:30px; line-height:1.15; color:#0d4a35; margin:12px 0 4px; font-variant-numeric:tabular-nums; }
+.dash-kpi451 small { display:block; font-size:11px; line-height:1.4; }
+.dash-strip451 { display:grid; grid-template-columns:1fr 1fr; gap:12px; border:1px solid #dce6e1; background:#f4f8f5; border-radius:12px; padding:12px 16px; margin-bottom:16px; }
+.dash-strip451 > div { display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:12px; }
+.dash-strip451 .svg-icon { color:#087a50; }
+.dash-strip451 b { color:#0d4a35; }
+.dash-grid451 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+.dash-card451 { background:#fff; border:1px solid #dce6e1; border-radius:16px; padding:16px; min-width:0; }
+.dash-wide451 { grid-column:1/-1; }
+.dash-head451 { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.dash-head451 h3 { font-size:15px; margin:0 0 3px; color:#163129; }
+.dash-mark451 { color:#087a50; background:#e8f3ec; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none; }
+.dash-svg451 { display:block; width:100%; height:auto; overflow:visible; font-family:system-ui,sans-serif; }
+.dash-axis451 { font-size:11px; fill:#61746a; }
+.dash-number451 { font-size:11px; fill:#163129; font-weight:700; }
+.dash-donut-number451 { font-size:29px; font-weight:750; fill:#0d4a35; }
+.dash-legend451 { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 14px; font-size:12px; margin:9px 0; }
+.dash-legend451 > div { display:flex; align-items:center; gap:6px; min-width:0; }
+.dash-dot451 { width:10px; height:10px; border-radius:3px; flex:none; }
+.dash-donut-layout451 { display:grid; grid-template-columns:minmax(100px,1fr) minmax(0,1fr); align-items:center; gap:8px; }
+.dash-donut-layout451 .dash-legend451 { flex-direction:column; justify-content:flex-start; }
+.dash-donut-layout451 .dash-legend451 b { margin-left:auto; }
+@media(max-width:680px) {
+  .dash-kpis451 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .dash-grid451,.dash-strip451 { grid-template-columns:minmax(0,1fr); }
+  .dash-kpi451 { padding:12px; }
+  .dash-kpi451 strong { font-size:25px; }
+  .dash-card451 { padding:12px; }
+}
+
 </style>
 </head>
 <body>
@@ -1397,7 +1438,7 @@
 <div class="head-tools">
 <div id="offlineNotice" hidden role="status" aria-live="polite">
 </div>
-<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.5.0</button>
+<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.5.1</button>
 <button class="head-btn" id="account" hidden>Cuenta</button>
 </div>
 </header>
@@ -1414,7 +1455,7 @@
 <footer>OLEOLAB · Sistema interno de seguridad</footer>
 <script>
     let D,tab='Inicio',activeActions=0;
-    const APP_BUILD=40100,APP_VERSION='4.5.0';
+    const APP_BUILD=40100,APP_VERSION='4.5.1';
     let nextRelease=null,checking=false;
     const preview=!(typeof google!=='undefined'&&google.script&&google.script.run);
     const $=id=>document.getElementById(id);
@@ -1597,77 +1638,191 @@
         content.replaceChildren(el('div',e.message||String(e),'empty'))
       }
     }
-function dashboard(){
-  if(!D.u.views.includes('Dashboard'))return;
-  const s=section('Dashboard de seguridad industrial');
-  s.append(el('small','Accidentabilidad · prevención · seguimiento | Datos de Seguridad Oleolab'));
-  if(preview){s.append(el('div','Sin datos conectados.','empty'));return;}
-  const source=D.summary||[];
-  const monthNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  const weekdays=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
-  const seniority=['0 a 3 meses','3 a 6 meses','6 a 12 meses','1 a 2 años','2 a 3 años','3 a 5 años','5 a 10 años','10 años o más','Sin clasificar'];
-  const zones=['Cabeza y rostro','Cuello','Hombros y brazos','Torso','Manos y muñecas','Cadera','Piernas y rodillas','Tobillos y pies','Múltiples / otros','Sin clasificar'];
-  const mapZones={'CABEZA O ROSTRO':zones[0],OJOS:zones[0],CUELLO:zones[1],'BRAZO U HOMBRO':zones[2],ESPALDA:zones[3],'PECHO O ABDOMEN':zones[3],'MANOS O DEDOS':zones[4],'PIERNA O RODILLA':zones[6],'PIE O TOBILLO':zones[7],OTRA:zones[8]};
-  function date(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return null;const d=new Date(v+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v?d:null;}
-  function week(d){const t=new Date(d);t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const start=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-start)/86400000+1)/7);}
-  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  const thisYear=Number(today.slice(0,4));
-  const rows=source.map(x=>({...x,d:date(x.fields.fechaEvento)}));
-  const years=[...new Set([thisYear,...rows.filter(x=>x.d).map(x=>x.d.getUTCFullYear())])].sort((a,b)=>b-a);
-  const controls=el('div',undefined,'sso-filters');
-  const year=select(years.map(String)),month=select(['Todos',...monthNames]),wk=select(['Todas',...Array.from({length:53},(_,i)=>String(i+1))]);
-  const area=select(['Todas',...new Set([...(D.areas||[]),...rows.map(x=>x.fields.area).filter(Boolean)])]);
-  const status=select(['Todos','Abierto','En proceso','Cerrado']);
-  [['Año',year],['Mes',month],['Semana ISO',wk],['Área',area],['Estatus',status]].forEach(([l,x])=>field(controls,l,x));
-  s.append(controls);
-  const output=el('div');s.append(output);
-  function counts(items,get,keys=[]){const m=new Map(keys.map(k=>[k,0]));items.forEach(x=>{const values=[...new Set([].concat(get(x)||'Sin clasificar'))];values.forEach(v=>m.set(v,(m.get(v)||0)+1));});return [...m];}
-  function chart(parent,title,series){
-    const panel=caseBlock(parent,title,'Dashboard'),max=Math.max(1,...series.map(x=>x[1]));
-    if(!series.length){panel.append(el('p','Sin datos en el periodo.'));return;}
-    series.forEach(([name,n])=>{
-      const row=el('div',undefined,'sso-bar-row'),left=el('div'),track=el('div',undefined,'sso-track'),bar=el('div',undefined,'sso-fill');
-      left.append(el('small',name));bar.style.width=(100*n/max)+'%';track.append(bar);left.append(track);row.append(left,el('strong',String(n)));panel.append(row);
-    });
-  }
-  function draw(){
-    output.replaceChildren();
-    const y=Number(year.value);
-    const common=x=>(area.value==='Todas'||x.fields.area===area.value)&&(status.value==='Todos'||x.status===status.value)&&x.d&&(month.value==='Todos'||monthNames[x.d.getUTCMonth()]===month.value)&&(wk.value==='Todas'||String(week(x.d))===wk.value);
-    const filtered=rows.filter(x=>common(x)&&x.d.getUTCFullYear()===y);
-    const accidents=filtered.filter(x=>x.fields.evento==='ACCIDENTE DE TRABAJO');
-    const metrics=x=>x.fields.metricasSSO||{};
-    const known=accidents.filter(x=>Number.isInteger(metrics(x).days)&&metrics(x).days>=0);
-    const lost=known.filter(x=>metrics(x).days>0).length,zero=known.length-lost,unknown=accidents.length-known.length;
-    const cap=accidents.filter(x=>['Sí','No'].includes(metrics(x).incapacitating)),incap=cap.filter(x=>metrics(x).incapacitating==='Sí').length;
-    const last=accidents.map(x=>x.d).sort((a,b)=>b-a)[0];
-    const days=last?Math.max(0,Math.floor((date(today)-last)/86400000)):null;
-    const kpis=el('div',undefined,'cards sso-kpis');
-    const sum=known.reduce((n,x)=>n+metrics(x).days,0);
-    const values=[['Total accidentes',accidents.length],['Con días perdidos',unknown?lost+' confirmados':lost],['Sin días perdidos',unknown?zero+' confirmados':zero],['Días de incapacidad',known.length?sum+(unknown?' (parcial)':''):accidents.length?'Sin dato':0],['Accidentes incapacitantes',cap.length<accidents.length?incap+' confirmados':incap],['Último accidente del filtro',last?last.toISOString().slice(0,10):'—'],['Días desde el último del filtro',days===null?'—':days]];
-    values.forEach(([l,v])=>{const k=el('div',undefined,'kpi');k.append(el('small',l),el('strong',String(v)));kpis.append(k)});
-    output.append(kpis,el('small','Días perdidos sin dato: '+unknown+' · Incapacidad sin confirmar: '+(accidents.length-cap.length)+'. Los valores faltantes no se cuentan como cero; los días desde el último accidente corresponden al filtro seleccionado.'));
-    const operational=caseBlock(output,'Alertas de la app','Seguimiento'),ops=el('div',undefined,'cards');
-    [['Total alertas',filtered.length],['Abiertas',filtered.filter(x=>x.status==='Abierto').length],['En proceso',filtered.filter(x=>x.status==='En proceso').length],['Cerradas',filtered.filter(x=>x.status==='Cerrado').length]].forEach(([l,n])=>{const k=el('div',undefined,'kpi');k.append(el('small',l),el('strong',String(n)));ops.append(k)});
-    operational.append(ops);
-    const grid=el('div',undefined,'chartgrid');output.append(grid);
-    const monthly=caseBlock(grid,'Accidentes por mes · comparativo anual','Dashboard');
-    monthly.append(el('small',y+' (verde) · '+(y-1)+' (gris). Mismos filtros para ambos años.'));
-    const previous=rows.filter(x=>common(x)&&x.d.getUTCFullYear()===y-1&&x.fields.evento==='ACCIDENTE DE TRABAJO');
-    const pairs=monthNames.map((l,i)=>[l,accidents.filter(x=>x.d.getUTCMonth()===i).length,previous.filter(x=>x.d.getUTCMonth()===i).length]);
-    const max=Math.max(1,...pairs.flatMap(x=>x.slice(1)));
-    pairs.forEach(([l,a,b])=>{const line=el('div',undefined,'sso-compare');line.append(el('small',l));[a,b].forEach((n,i)=>{const side=el('div'),track=el('div',undefined,'sso-track'),bar=el('div',undefined,'sso-fill'+(i?' previous':''));bar.style.width=100*n/max+'%';track.append(bar);side.append(track,el('small',String(n)));line.append(side)});monthly.append(line)});
-    chart(grid,'Accidentes por área / departamento',counts(accidents,x=>x.fields.area).sort((a,b)=>b[1]-a[1]));
-    chart(grid,'Accidentes por turno',counts(accidents,x=>({'MAÑANA':'Matutino','TARDE':'Vespertino','NOCHE':'Nocturno'})[x.fields.turno],['Matutino','Vespertino','Nocturno','Sin clasificar']));
-    chart(grid,'Clasificación de accidentes',counts(accidents,x=>metrics(x).classification,['Pérdida de material','Lesión menor','Incapacitante','Otro','Sin clasificar']));
-    chart(grid,'Accidentes por antigüedad',counts(accidents,x=>metrics(x).seniority,seniority));
-    chart(grid,'Accidentes por día de la semana',counts(accidents,x=>weekdays[(x.d.getUTCDay()+6)%7],weekdays));
-    chart(grid,'Accidentes por zona corporal',counts(accidents,x=>{const p=[...new Set([].concat(x.fields.parte||[]).map(k=>mapZones[k]||zones[8]))];return p.length>1?zones[8]:p[0]||'Sin clasificar';},zones));
-    output.append(el('small','Zona corporal: un accidente se cuenta una vez. Si tiene varias zonas se clasifica como múltiples / otros. Las métricas definitivas las captura un administrador en el expediente.'));
-  }
-  [year,month,wk,area,status].forEach(x=>x.onchange=draw);
-  draw();
-}
+
+    // Dashboard ejecutivo: gráficos SVG locales, sin dependencias externas.
+    const DASH_COLORS_451 = ['#158568','#e6a23c','#527fb7','#bd6b82','#9275bb','#678d99','#859b53'];
+    function dashSvg451(w,h,label){
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 '+w+' '+h);
+      svg.setAttribute('class','dash-svg451');
+      svg.setAttribute('role','img');
+      svg.setAttribute('aria-label',label);
+      return svg;
+    }
+    function dashShape451(parent,tag,attrs,label){
+      const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,String(v)));
+      if(label!==undefined)node.textContent=String(label);
+      parent.append(node);return node;
+    }
+    function dashTip451(node,txt){dashShape451(node,'title',{},txt);}
+    function dashCard451(parent,title,subtitle,symbol,wide=false){
+      const card=el('div',undefined,'dash-card451'+(wide?' dash-wide451':''));
+      const head=el('div',undefined,'dash-head451'),mark=el('span',undefined,'dash-mark451'),copy=el('div');
+      mark.append(icon(symbol));copy.append(el('h3',title),el('small',subtitle));head.append(mark,copy);card.append(head);parent.append(card);return card;
+    }
+    function dashLegend451(parent,items){
+      const wrap=el('div',undefined,'dash-legend451');
+      items.forEach(([label,color,value])=>{
+        const item=el('div'),dot=el('span',undefined,'dash-dot451');dot.style.background=color;
+        item.append(dot,el('span',label));if(value!==undefined)item.append(el('b',String(value)));wrap.append(item);
+      });parent.append(wrap);
+    }
+    function dashEmpty451(parent){parent.append(el('div','Sin registros para estos filtros.','empty'));}
+    function dashScale451(max){
+      const step=Math.max(1,Math.ceil(max/4));
+      return {step,top:Math.max(4,Math.ceil(max/step)*step)};
+    }
+    function dashTrend451(parent,labels,series){
+      const w=760,h=285,L=42,R=20,T=22,B=40,plotW=w-L-R,plotH=h-T-B;
+      const scale=dashScale451(Math.max(0,...series.flatMap(s=>s.values)));
+      const svg=dashSvg451(w,h,series.map(s=>s.name+': '+s.values.join(', ')).join('; '));
+      const x=i=>L+(i+.5)*plotW/labels.length,y=n=>T+plotH-n/scale.top*plotH;
+      for(let n=0;n<=scale.top;n+=scale.step){
+        dashShape451(svg,'line',{x1:L,y1:y(n),x2:w-R,y2:y(n),stroke:'#e1eae5','stroke-width':1});
+        dashShape451(svg,'text',{x:L-9,y:y(n)+4,'text-anchor':'end',class:'dash-axis451'},n);
+      }
+      labels.forEach((l,i)=>dashShape451(svg,'text',{x:x(i),y:h-13,'text-anchor':'middle',class:'dash-axis451'},l));
+      series.forEach(s=>{
+        const points=s.values.map((n,i)=>x(i)+','+y(n)).join(' ');
+        dashShape451(svg,'polyline',{points,fill:'none',stroke:s.color,'stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'});
+        s.values.forEach((n,i)=>{const dot=dashShape451(svg,'circle',{cx:x(i),cy:y(n),r:4.5,fill:s.color,stroke:'#fff','stroke-width':1.5});dashTip451(dot,s.name+' · '+labels[i]+': '+n);});
+      });
+      parent.append(svg);dashLegend451(parent,series.map(s=>[s.name,s.color]));
+    }
+    function dashColumns451(parent,items,color){
+      if(!items.length||!items.some(x=>x[1]>0)){dashEmpty451(parent);return;}
+      const w=460,h=260,L=38,R=12,T=22,B=46,plotW=w-L-R,plotH=h-T-B;
+      const scale=dashScale451(Math.max(...items.map(x=>x[1]))),svg=dashSvg451(w,h,items.map(x=>x.join(': ')).join('; '));
+      const y=n=>T+plotH-n/scale.top*plotH,step=plotW/items.length;
+      for(let n=0;n<=scale.top;n+=scale.step){
+        dashShape451(svg,'line',{x1:L,y1:y(n),x2:w-R,y2:y(n),stroke:'#e1eae5'});
+        dashShape451(svg,'text',{x:L-7,y:y(n)+4,'text-anchor':'end',class:'dash-axis451'},n);
+      }
+      items.forEach(([label,n],i)=>{
+        const cx=L+(i+.5)*step,bw=Math.min(44,step*.6);
+        const bar=dashShape451(svg,'rect',{x:cx-bw/2,y:y(n),width:bw,height:plotH*n/scale.top,rx:4,fill:color});dashTip451(bar,label+': '+n);
+        dashShape451(svg,'text',{x:cx,y:y(n)-6,'text-anchor':'middle',class:'dash-number451'},n);
+        dashShape451(svg,'text',{x:cx,y:h-18,'text-anchor':'middle',class:'dash-axis451'},label);
+      });
+      parent.append(svg);
+    }
+    function dashHorizontal451(parent,items,color){
+      if(!items.length||!items.some(x=>x[1]>0)){dashEmpty451(parent);return;}
+      const w=500,L=175,R=32,T=12,B=28,step=34,h=T+B+step*items.length,plotW=w-L-R;
+      const scale=dashScale451(Math.max(...items.map(x=>x[1]))),svg=dashSvg451(w,h,items.map(x=>x.join(': ')).join('; '));
+      for(let n=0;n<=scale.top;n+=scale.step){
+        const x=L+n/scale.top*plotW;
+        dashShape451(svg,'line',{x1:x,y1:T,x2:x,y2:h-B,stroke:'#e1eae5'});
+        dashShape451(svg,'text',{x,y:h-8,'text-anchor':'middle',class:'dash-axis451'},n);
+      }
+      items.forEach(([label,n],i)=>{
+        const y=T+i*step+6,bw=n/scale.top*plotW;
+        const short=label.length>26?label.slice(0,24)+'…':label;
+        const txt=dashShape451(svg,'text',{x:L-8,y:y+15,'text-anchor':'end',class:'dash-axis451'},short);dashTip451(txt,label);
+        const bar=dashShape451(svg,'rect',{x:L,y,width:bw,height:20,rx:4,fill:color});dashTip451(bar,label+': '+n);
+        dashShape451(svg,'text',{x:L+bw+6,y:y+15,class:'dash-number451'},n);
+      });parent.append(svg);
+    }
+    function dashDonut451(parent,items){
+      const total=items.reduce((n,x)=>n+x[1],0);
+      if(!total){dashEmpty451(parent);return;}
+      const svg=dashSvg451(240,220,items.map(x=>x.join(': ')).join('; ')),r=76,c=2*Math.PI*r;
+      dashShape451(svg,'circle',{cx:120,cy:108,r,fill:'none',stroke:'#e7eeea','stroke-width':28});
+      let offset=0;
+      items.forEach(([label,n],i)=>{
+        if(!n)return;
+        const len=n/total*c;
+        const ring=dashShape451(svg,'circle',{cx:120,cy:108,r,fill:'none',stroke:DASH_COLORS_451[i%DASH_COLORS_451.length],'stroke-width':28,'stroke-dasharray':len+' '+Math.max(0,c-len),'stroke-dashoffset':-offset,transform:'rotate(-90 120 108)'});
+        dashTip451(ring,label+': '+n);offset+=len;
+      });
+      dashShape451(svg,'text',{x:120,y:106,'text-anchor':'middle',class:'dash-donut-number451'},total);
+      dashShape451(svg,'text',{x:120,y:125,'text-anchor':'middle',class:'dash-axis451'},'registros');
+      const layout=el('div',undefined,'dash-donut-layout451');layout.append(svg);dashLegend451(layout,items.map(([label,n],i)=>[label,DASH_COLORS_451[i%DASH_COLORS_451.length],n]));parent.append(layout);
+    }
+    function dashboard(){
+      if(!D.u.views.includes('Dashboard'))return;
+      const s=section('Dashboard de seguridad industrial');
+      s.classList.add('dash-451');
+      s.append(el('small','Prevención, accidentabilidad y seguimiento · Datos de la aplicación'));
+      if(preview){s.append(el('div','Sin datos conectados.','empty'));return;}
+      const months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      const weekdays=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+      function date(v){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return null;
+        const d=new Date(v+'T00:00:00Z');
+        return !isNaN(d)&&d.toISOString().slice(0,10)===v?d:null;
+      }
+      function week(d){
+        const t=new Date(d);t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+        const start=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+        return Math.ceil(((t-start)/86400000+1)/7);
+      }
+      const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      const currentYear=Number(today.slice(0,4));
+      const source=(D.summary||[]).map(x=>({...x,d:date(x.fields.fechaEvento)}));
+      const years=[...new Set([currentYear,...source.filter(x=>x.d).map(x=>x.d.getUTCFullYear())])].sort((a,b)=>b-a);
+      const filters=el('div',undefined,'sso-filters');
+      const year=select(years.map(String)),month=select(['Todos',...months]),wk=select(['Todas',...Array.from({length:53},(_,i)=>String(i+1))]);
+      const area=select(['Todas',...new Set([...(D.areas||[]),...source.map(x=>x.fields.area).filter(Boolean)])]);
+      const status=select(['Todos','Abierto','En proceso','Cerrado']);
+      [['Año',year],['Mes',month],['Semana ISO',wk],['Área',area],['Estatus',status]].forEach(([l,x])=>field(filters,l,x));
+      s.append(filters);
+      const output=el('div');s.append(output);
+      const isAcc=x=>x.fields.evento==='ACCIDENTE DE TRABAJO';
+      const isIncident=x=>['INCIDENTE SIN LESIÓN','CASI ACCIDENTE'].includes(x.fields.evento);
+      const isRisk=x=>['CONDICIÓN INSEGURA','ACTO INSEGURO'].includes(x.fields.evento);
+      function counts(rows,get,keys=[]){
+        const m=new Map(keys.map(k=>[k,0]));rows.forEach(x=>{const k=get(x)||'Sin clasificar';m.set(k,(m.get(k)||0)+1);});return [...m];
+      }
+      function kpi(parent,label,value,sub,symbol,tone){
+        const c=el('div',undefined,'dash-kpi451'),head=el('div',undefined,'dash-kpi-head451'),mark=el('span',undefined,'dash-kpi-icon451 '+tone);
+        mark.append(icon(symbol));head.append(mark,el('span',label));c.append(head,el('strong',String(value)),el('small',sub));parent.append(c);
+      }
+      function draw(){
+        output.replaceChildren();
+        const y=Number(year.value);
+        const matches=x=>x.d&&(area.value==='Todas'||x.fields.area===area.value)&&(status.value==='Todos'||x.status===status.value)&&(month.value==='Todos'||months[x.d.getUTCMonth()]===month.value)&&(wk.value==='Todas'||String(week(x.d))===wk.value);
+        const filtered=source.filter(x=>matches(x)&&x.d.getUTCFullYear()===y),acc=filtered.filter(isAcc);
+        const incident=filtered.filter(isIncident),risk=filtered.filter(isRisk);
+        const closed=filtered.filter(x=>x.status==='Cerrado').length;
+        const last=acc.map(x=>x.d).sort((a,b)=>b-a)[0];
+        const kpis=el('div',undefined,'dash-kpis451');output.append(kpis);
+        kpi(kpis,'Reportes totales',filtered.length,'Todos los eventos','Seguimiento','teal');
+        kpi(kpis,'Accidentes',acc.length,'Accidentes de trabajo','Accidente','rose');
+        kpi(kpis,'Incidentes',incident.length,'Sin lesión y casi accidentes','Incidente','amber');
+        kpi(kpis,'Riesgos detectados',risk.length,'Actos y condiciones inseguras','Escudo','blue');
+        kpi(kpis,'Pendientes',filtered.length-closed,'Abiertos y en proceso','Reloj','amber');
+        kpi(kpis,'Cumplimiento de cierre',filtered.length?Math.round(closed*100/filtered.length)+'%':'—',closed+' cerradas de '+filtered.length,'Correcto','teal');
+        const strip=el('div',undefined,'dash-strip451'),lastBox=el('div'),elapsed=el('div');
+        lastBox.append(icon('Calendario'),el('span','Último accidente del filtro'),el('b',last?new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'}).format(last):'—'));
+        elapsed.append(icon('Reloj'),el('span','Días desde ese accidente'),el('b',last?String(Math.max(0,Math.floor((date(today)-last)/86400000))):'—'));
+        strip.append(lastBox,elapsed);output.append(strip);
+        const grid=el('div',undefined,'dash-grid451');output.append(grid);
+        const trend=dashCard451(grid,'Evolución mensual','Reportes y accidentes · '+y,'Dashboard',true);
+        if(filtered.length){
+          const series=[{name:'Reportes '+y,color:'#158568',values:months.map((_,i)=>filtered.filter(x=>x.d.getUTCMonth()===i).length)},{name:'Accidentes '+y,color:'#bd6b82',values:months.map((_,i)=>acc.filter(x=>x.d.getUTCMonth()===i).length)}];
+          const prior=source.filter(x=>matches(x)&&x.d.getUTCFullYear()===y-1);
+          if(prior.length)series.push({name:'Accidentes '+(y-1),color:'#527fb7',values:months.map((_,i)=>prior.filter(x=>isAcc(x)&&x.d.getUTCMonth()===i).length)});
+          dashTrend451(trend,months,series);
+          trend.append(el('small','La serie del año anterior se muestra únicamente si existen registros para los mismos filtros.'));
+        }else dashEmpty451(trend);
+        const eventLabels={'ACCIDENTE DE TRABAJO':'Accidente de trabajo','INCIDENTE SIN LESIÓN':'Incidente sin lesión','CASI ACCIDENTE':'Casi accidente','CONDICIÓN INSEGURA':'Condición insegura','ACTO INSEGURO':'Acto inseguro'};
+        dashDonut451(dashCard451(grid,'Tipos de evento','Distribución de reportes','Escudo'),counts(filtered,x=>eventLabels[x.fields.evento]||'Sin clasificar',Object.values(eventLabels)));
+        dashDonut451(dashCard451(grid,'Estado de atención','Avance de los expedientes','Correcto'),counts(filtered,x=>x.status,['Cerrado','Abierto','En proceso']));
+        dashHorizontal451(dashCard451(grid,'Áreas con más reportes','Hasta 10 áreas con mayor número de eventos','Lugar',true),counts(filtered,x=>x.fields.area).sort((a,b)=>b[1]-a[1]).slice(0,10),'#527fb7');
+        dashColumns451(dashCard451(grid,'Eventos por turno','Frecuencia de ocurrencia','Reloj'),counts(filtered,x=>({'MAÑANA':'Mañana','TARDE':'Tarde','NOCHE':'Noche'})[x.fields.turno],['Mañana','Tarde','Noche','Sin clasificar']),'#e6a23c');
+        dashColumns451(dashCard451(grid,'Día de ocurrencia','Patrón semanal de reportes','Calendario'),counts(filtered,x=>weekdays[(x.d.getUTCDay()+6)%7],weekdays),'#158568');
+        const sev=counts(filtered,x=>['1','2','3','4','5'].includes(String(x.fields.severidad))?String(x.fields.severidad):'Sin dato',['1','2','3','4','5']);
+        dashColumns451(dashCard451(grid,'Severidad preliminar','Nivel 1–5 registrado en la alerta','Condicion'),sev,'#9275bb');
+        const classification=counts(acc,x=>({'LESIÓN LEVE':'Lesión leve','REQUIERE VALORACIÓN MEDICA':'Valoración médica','CON INCAPACIDAD':'Con incapacidad','POR DETERMINAR':'Por determinar'})[x.fields.clasificacion]||'Sin clasificar');
+        dashHorizontal451(dashCard451(grid,'Clasificación inicial de accidentes','Según la captura original','Accidente'),classification.sort((a,b)=>b[1]-a[1]),'#bd6b82');
+        const note=el('small','Los indicadores se calculan con los datos ya capturados. Los registros sin fecha válida quedan fuera del filtro temporal. No se solicitan datos adicionales al guardar seguimiento.');
+        output.append(note);
+      }
+      [year,month,wk,area,status].forEach(x=>x.onchange=draw);
+      draw();
+    }
     const icons={
       Inicio:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>','Nueva alerta':'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',Seguimiento:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/>',Dashboard:'<path d="M4 19V5M4 19h17M8 15v-4M13 15V7M18 15v-7"/>',Usuarios:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/>'
     };
@@ -2266,14 +2421,11 @@ function dashboard(){
           field(form, 'Responsables (selección múltiple)', sel).classList.add('wide');
         }
         field(form, 'Acción correctiva / comentario', note).classList.add('wide');
-        let metricsReader;
-        if(manager&&a.fields.evento==='ACCIDENTE DE TRABAJO')metricsReader=metricsForm45(form,a.fields.metricasSSO||{});
         follow.append(form);
-        if(!manager)follow.append(el('small','Para cerrar, guarda primero una evidencia de seguimiento y describe la acción correctiva.'));
+        follow.append(el('small','El comentario es opcional al cambiar estatus, responsables o compromiso. Para cerrar, guarda primero evidencia de seguimiento y describe la acción correctiva.'));
         const actions = el('div', undefined, 'ui-actions');
         actions.append(button('Guardar seguimiento', async () => {
-          const args=[a.id,status.value,owners.value,due.value,note.value,d.version];if(metricsReader)args.push(metricsReader());
-          const result=await api('updateAlert',...args);
+          const result=await api('updateAlert',a.id,status.value,owners.value,due.value,note.value,d.version);
           await refresh();msg(result.warnings&&result.warnings.length?'Seguimiento guardado. Revisa correos en NOTIFICACIONES: '+result.warnings.join(', '):'Seguimiento guardado correctamente');
         }));
         follow.append(actions);
@@ -2308,19 +2460,6 @@ function dashboard(){
       const base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file);});
       return api('upload',id,{name:file.name,type:file.type,base64,clientKey:followKeys45.get(file),purpose:'Seguimiento'});
     }
-    function metricsForm45(form,m){
-      const title=el('h3','Indicadores definitivos de accidentabilidad','wide');form.append(title);
-      const days=el('input');days.type='number';days.min='0';days.step='1';days.placeholder='Sin dato';days.value=m.days==null?'':String(m.days);
-      const inc=select(['','Sí','No']);inc.value=m.incapacitating||'';
-      const cls=select(['','Pérdida de material','Lesión menor','Incapacitante','Otro']);cls.value=m.classification||'';
-      const senior=select(['','0 a 3 meses','3 a 6 meses','6 a 12 meses','1 a 2 años','2 a 3 años','3 a 5 años','5 a 10 años','10 años o más']);senior.value=m.seniority||'';
-      field(form,'Días de incapacidad confirmados (0 si no hubo)',days);
-      field(form,'Accidente incapacitante confirmado',inc);
-      field(form,'Clasificación definitiva',cls);
-      field(form,'Antigüedad al ocurrir el evento',senior);
-      return ()=>({days:days.value,incapacitating:inc.value,classification:cls.value,seniority:senior.value});
-    }
-
     function users(){
       if(D.u.role!=='Admin')return;
       let s=section('Administración de usuarios');

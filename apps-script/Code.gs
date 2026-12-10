@@ -57,8 +57,11 @@ function detail(id) {
   const photos=rows_('EVIDENCIAS').filter(r=>r[0]===id).map(r=>({id:r[3],name:r[4],purpose:r[5]||'Inicial'}));
   return {limited:false,fields:f,status:a.r[3],owners:a.r[4],due:a.r[5],version:alertVersion_(a.r),canManage,canWork,canUpload:canWork&&a.r[3]!=='Cerrado',canNotify:manager_(u),history:rows_('SEGUIMIENTO').filter(r=>r[0]===id),photos};
 }
-function updateAlert(id,status,owners,due,note,expected,metrics) {
-  if(!['Abierto','En proceso','Cerrado'].includes(status)||typeof note!=='string'||!note.trim()||note.length>5000||typeof owners!=='string'||typeof due!=='string')throw Error('Datos inválidos');
+function updateAlert(id,status,owners,due,note,expected) {
+  if(!['Abierto','En proceso','Cerrado'].includes(status))throw Error('Selecciona un estatus válido.');
+  if(typeof note!=='string'||note.length>5000)throw Error('El comentario debe tener máximo 5000 caracteres.');
+  if(typeof owners!=='string'||typeof due!=='string')throw Error('Responsables o fecha compromiso inválidos.');
+  note=note.trim();
   const lock=LockService.getScriptLock();lock.waitLock(15000);
   let u,record,added=[],closed=false,changedDue=false,revision,closureFiles=[],recipients=[];
   try{
@@ -74,8 +77,16 @@ function updateAlert(id,status,owners,due,note,expected,metrics) {
       if(due&&!validDate45_(due))throw Error('Fecha compromiso inválida');
     }
     const f=JSON.parse(a.r[6]);
-    if(admin&&metrics!==undefined&&f.evento==='ACCIDENTE DE TRABAJO')f.metricasSSO=validateMetrics45_(metrics);
     closed=status==='Cerrado'&&a.r[3]!=='Cerrado';
+    if(closed&&!note)throw Error('Describe la acción correctiva y el resultado antes de cerrar.');
+    if(!note){
+      const changes=[];
+      if(status!==a.r[3])changes.push('Estatus: '+a.r[3]+' → '+status);
+      if(next.join(',')!==previous.join(','))changes.push('Responsables actualizados');
+      if(due!==a.r[5])changes.push('Fecha compromiso actualizada');
+      if(!changes.length)throw Error('No hay cambios para guardar. Agrega un comentario o modifica el seguimiento.');
+      note=changes.join(' · ');
+    }
     if(closed){
       closureFiles=rows_('EVIDENCIAS').filter(r=>r[0]===id&&r[5]==='Seguimiento'&&(admin||r[2]===u.email));
       if(!closureFiles.length)throw Error('Guarda al menos una evidencia de seguimiento antes de cerrar.');
