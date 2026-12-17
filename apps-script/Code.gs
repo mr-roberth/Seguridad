@@ -14,8 +14,8 @@ function db_(){return dbExecution_||(dbExecution_=SpreadsheetApp.openById(P.getP
 function sheet_(n){return db_().getSheetByName(n)}
 function rows_(n){return sheet_(n).getDataRange().getDisplayValues().slice(1)}
 function user_(userRows){const email=Session.getActiveUser().getEmail().toLowerCase();const u=(userRows||rows_('USUARIOS')).find(r=>r[0].toLowerCase()===email&&r[3].toLowerCase()==='true');if(!email||!u)throw Error('Acceso no autorizado');return {email,role:u[2],name:u[1],views:views_(u),owner:email===OWNER_EMAIL_&&u[2]==='Admin'}}
-const VIEWS=['Nueva alerta','Seguimiento','Dashboard','Usuarios','Catálogos'];
-function views_(r){if(r[2]==='Admin')return VIEWS.slice();const base={Colaborador:['Nueva alerta'],Responsable:['Nueva alerta','Seguimiento'],Seguridad:['Nueva alerta','Seguimiento','Dashboard'],Direccion:['Dashboard']};const defaults=base[r[2]]||[];const v=r.length<5||r[4]===''?defaults:r[4]==='NINGUNA'?[]:r[4].split(',');return v.filter(x=>VIEWS.includes(x)&&!['Usuarios','Catálogos'].includes(x)&&(r[2]!=='Direccion'||x!=='Nueva alerta'))}
+const VIEWS=['Nueva alerta','Seguimiento','Dashboard','Usuarios','Catálogos','Correo automático'];
+function views_(r){if(r[2]==='Admin')return VIEWS.slice();const base={Colaborador:['Nueva alerta'],Responsable:['Nueva alerta','Seguimiento'],Seguridad:['Nueva alerta','Seguimiento','Dashboard'],Direccion:['Dashboard']};const defaults=base[r[2]]||[];const v=r.length<5||r[4]===''?defaults:r[4]==='NINGUNA'?[]:r[4].split(',');return v.filter(x=>VIEWS.includes(x)&&!['Usuarios','Catálogos','Correo automático'].includes(x)&&(r[2]!=='Direccion'||x!=='Nueva alerta'))}
 function requireView_(u,v){if(!u.views.includes(v))throw Error('Vista no autorizada');}
 function migratePermissions_(){const s=sheet_('USUARIOS');if(s.getRange(1,5).getDisplayValue()==='')s.getRange(1,5).setValue('Vistas');}
 function manager_(u){return ['Admin','Seguridad'].includes(u.role)}
@@ -172,7 +172,7 @@ function saveUser(email,name,role,active,views,expected){
   if(typeof email!=='string'||typeof name!=='string'||!name.trim()||name.length>180)throw Error('Nombre o correo inválido');
   email=email.trim().toLowerCase();
   if(!/^[a-z0-9._%+-]+@oleolab\.mx$/.test(email)||!['Admin','Seguridad','Responsable','Colaborador','Direccion'].includes(role)||email===OWNER_EMAIL_)throw Error('Usuario inválido o cuenta protegida');
-  if(!Array.isArray(views)||views.some(v=>!VIEWS.includes(v)||['Usuarios','Catálogos'].includes(v)&&role!=='Admin'||v==='Nueva alerta'&&role==='Direccion'))throw Error('Vistas inválidas');
+  if(!Array.isArray(views)||views.some(v=>!VIEWS.includes(v)||['Usuarios','Catálogos','Correo automático'].includes(v)&&role!=='Admin'||v==='Nueva alerta'&&role==='Direccion'))throw Error('Vistas inválidas');
   const vals=[email,safe_(name.trim()),role,!!active,role==='Admin'?VIEWS.join(','):[...new Set(views)].join(',')||'NINGUNA'];
   const lock=LockService.getScriptLock();lock.waitLock(15000);
   let u, result, action;
@@ -206,88 +206,155 @@ function escapeMail_(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function alertRecipients_(record, fields) {
-  const active = rows_('USUARIOS').filter(r =>
-    r[3].toLowerCase() === 'true' && /^[a-z0-9._%+-]+@oleolab\.mx$/i.test(r[0]));
-  const result = new Map();
-  function add(r, full) {
-    const email = r[0].toLowerCase();
-    const previous = result.get(email);
-    result.set(email, {email, full: full || !!(previous && previous.full)});
+// v4.7 — configuración privada de correos automáticos.
+const MAIL_TYPES47_={new:'Nueva alerta',assignment:'Asignación y cambio de compromiso',closure:'Cierre de alerta'};
+const MAIL_GROUPS47_={author:'Autor del reporte',admins:'Administradores activos',security:'Personal de seguridad con seguimiento',involved:'Personas involucradas identificadas (solo resumen)'};
+const MAIL_SUMMARY47_=['evento','area','status'];
+function sentence47_(value){
+  if(Array.isArray(value))return value.map(sentence47_);
+  if(typeof value!=='string'||!/[A-ZÁÉÍÓÚÜÑ]/.test(value)||value!==value.toUpperCase())return value;
+  let s=value.toLocaleLowerCase('es-MX').replace(/(^|[.!?]\s+)([a-záéíóúüñ])/g,(_,p,l)=>p+l.toUpperCase());
+  s=s.replace(/\b(epp|ti|dh|pt|mp|erp|sso|kpi|pdf|html|sql|gps|usb|iso)\b/gi,m=>m.toUpperCase()).replace(/\boleolab\b/gi,'Oleolab');
+  return s.replace(/\bpanico\b/gi,'pánico').replace(/\bmedica\b/gi,'médica');
+}
+function mailValue47_(key,value){
+  const f=FIELDS.find(x=>x[0]===key);
+  const v=f&&(Array.isArray(f[2])||f[2]==='area')?sentence47_(value):value;
+  return Array.isArray(v)?v.join(', '):String(v==null?'':v);
+}
+function mailFieldDefs47_(type){
+  const defs=[['status','Estatus'],['author','Registrado por'],...FIELDS.filter(f=>f[0]!=='aviso').map(f=>[f[0],f[0]==='evento'?'Tipo de evento':f[0]==='area'?'Área o departamento':f[1]]),['captured','Fecha y hora de captura en dispositivo']];
+  if(type!=='new')defs.push(['due','Fecha compromiso'],['actor','Acción registrada por'],['note','Comentario de seguimiento'],['owners','Responsables asignados']);
+  return defs;
+}
+function mailDefaults47_(type){
+  const title=type==='new'?'Nueva alerta de seguridad':type==='assignment'?'Seguimiento asignado / actualizado':'Alerta cerrada';
+  const intro=type==='new'?'Se ha registrado una nueva alerta de seguridad. Agradecemos su apoyo para revisar el evento y realizar el seguimiento correspondiente.':type==='assignment'?'Se ha asignado o actualizado una alerta para tu atención. Ingresa a Mis asignadas para gestionar el compromiso.':'Se ha registrado el cierre de una alerta. Se solicita revisar las acciones y evidencias.';
+  return {enabled:true,subject:'Oleolab | '+title+' · {folio}',title,intro,fields:type==='new'?mailFieldDefs47_(type).map(x=>x[0]):['evento','area','status','due','actor','note'],groups:type==='new'?Object.keys(MAIL_GROUPS47_):[],attachments:type==='closure'};
+}
+function mailRevision47_(c){return JSON.stringify([c.enabled,c.subject,c.title,c.intro,c.fields,c.groups,c.attachments])}
+function validMailConfig47_(type,c){
+  if(!Object.prototype.hasOwnProperty.call(MAIL_TYPES47_,type)||!c||typeof c!=='object'||typeof c.enabled!=='boolean'||typeof c.attachments!=='boolean')throw Error('Configuración de correo inválida');
+  const short=(v,max,label,required)=>{
+    if(typeof v!=='string'||v.length>max||required&&!v.trim()||label==='Asunto'&&/[\r\n]/.test(v))throw Error(label+' inválido (máximo '+max+' caracteres)');
+    return v.trim();
+  };
+  const allowed=mailFieldDefs47_(type).map(x=>x[0]),groups=type==='new'?Object.keys(MAIL_GROUPS47_):[];
+  if(!Array.isArray(c.fields)||c.fields.some(x=>!allowed.includes(x))||!Array.isArray(c.groups)||c.groups.some(x=>!groups.includes(x))||c.attachments&&type!=='closure')throw Error('Campos o destinatarios inválidos');
+  if(type==='new'&&c.enabled&&!c.groups.length)throw Error('Selecciona al menos un grupo destinatario o desactiva el envío');
+  return {enabled:c.enabled,subject:short(c.subject,180,'Asunto',true),title:short(c.title,120,'Título',true),intro:short(c.intro,1200,'Mensaje',false),fields:allowed.filter(x=>c.fields.includes(x)),groups:groups.filter(x=>c.groups.includes(x)),attachments:c.attachments};
+}
+function mailConfig47_(type){
+  if(!Object.prototype.hasOwnProperty.call(MAIL_TYPES47_,type))throw Error('Tipo de correo inválido');
+  const sh=sheet_('CONFIG_CORREO'),row=sh&&sh.getDataRange().getDisplayValues().slice(1).find(r=>r[0]===type);
+  return row?validMailConfig47_(type,JSON.parse(row[1])):mailDefaults47_(type);
+}
+function mailSetting47_(type){
+  const config=mailConfig47_(type);
+  return {type,label:MAIL_TYPES47_[type],config,revision:mailRevision47_(config),fields:mailFieldDefs47_(type),groups:type==='new'?Object.entries(MAIL_GROUPS47_):[]};
+}
+function getMailSettings(){
+  const u=user_();if(u.role!=='Admin')throw Error('Solo administradores');
+  return Object.keys(MAIL_TYPES47_).map(mailSetting47_);
+}
+function saveMailSettings(type,config,expected){
+  const lock=LockService.getScriptLock();lock.waitLock(15000);let u,answer;
+  try{
+    u=user_();if(u.role!=='Admin')throw Error('Solo administradores');
+    const current=mailConfig47_(type);
+    if(expected!==mailRevision47_(current))throw Error('La configuración cambió. Actualiza la lista antes de guardar.');
+    const next=validMailConfig47_(type,config);
+    let sh=sheet_('CONFIG_CORREO');
+    if(!sh){sh=db_().insertSheet('CONFIG_CORREO');sh.appendRow(['Tipo','Configuración JSON','Actualizado','Administrador']);sh.setFrozenRows(1);sh.getRange(1,1,1,4).setBackground('#0d4a35').setFontColor('#ffffff');}
+    const rows=sh.getDataRange().getDisplayValues().slice(1),idx=rows.findIndex(r=>r[0]===type);
+    sh.getRange(idx<0?sh.getLastRow()+1:idx+2,1,1,4).setValues([[type,JSON.stringify(next),new Date(),u.email]]);
+    SpreadsheetApp.flush();answer=mailSetting47_(type);
+  }finally{lock.releaseLock()}
+  auditAction_(u,'Configuración de correo automático',MAIL_TYPES47_[type]);
+  return answer;
+}
+function alertRecipients_(record,fields,config){
+  config=config||mailConfig47_('new');
+  if(!config.enabled)return [];
+  const groups=config.groups,active=rows_('USUARIOS').filter(r=>r[3].toLowerCase()==='true'&&/^[a-z0-9._%+-]+@oleolab\.mx$/i.test(r[0]));
+  const result=new Map();
+  function add(r,full){
+    const email=r[0].toLowerCase(),previous=result.get(email);
+    result.set(email,{email,full:full||!!(previous&&previous.full)});
   }
-  active.forEach(r => {
-    if (r[0].toLowerCase() === record[2].toLowerCase() ||
-        r[2] === 'Admin' ||
-        (r[2] === 'Seguridad' && views_(r).includes('Seguimiento'))) add(r, true);
+  active.forEach(r=>{
+    if(groups.includes('author')&&r[0].toLowerCase()===record[2].toLowerCase()||
+      groups.includes('admins')&&r[2]==='Admin'||
+      groups.includes('security')&&r[2]==='Seguridad'&&views_(r).includes('Seguimiento'))add(r,true);
   });
-  // Nombres libres: solo una coincidencia exacta, única y corporativa.
-  // Los demás involucrados reciben un aviso mínimo, no datos médicos/personales.
-  const normalize = x => String(x || '').trim().replace(/\s+/g, ' ').toLowerCase();
-  [fields.trabajador, fields.supervisor, fields.avisoNombre, fields.testigos]
-    .filter(Boolean).forEach(value => {
-      const name = normalize(value);
-      const matches = active.filter(r => normalize(r[0]) === name || normalize(r[1]) === name);
-      if (matches.length === 1) add(matches[0], false);
+  if(groups.includes('involved')){
+    const normalize=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase();
+    [fields.trabajador,fields.supervisor,fields.avisoNombre,fields.testigos].filter(Boolean).forEach(value=>{
+      const name=normalize(value),matches=active.filter(r=>normalize(r[0])===name||normalize(r[1])===name);
+      if(matches.length===1)add(matches[0],false);
     });
+  }
   return [...result.values()];
 }
-
-function alertMailContent_(record, fields, full) {
-  const e = escapeMail_;
-  const entries = full ? FIELDS.filter(f => f[0] !== 'aviso' && fields[f[0]] != null && fields[f[0]] !== '')
-    .map(f => [f[1], (Array.isArray(fields[f[0]]) ? fields[f[0]].join(', ') : fields[f[0]]) +
-      (fields[f[0]+'Otro'] ? ' · '+fields[f[0]+'Otro'] : '')]) : [
-      ['Tipo de evento',fields.evento],['Área',fields.area],['Estado',record[3]]
-    ];
-  if (full) {
-    entries.unshift(['Registrado por',record[2]],['Estado',record[3]]);
-    if (fields.capturadoLocal) entries.push(['Captura en dispositivo (hora local declarada)', Utilities.formatDate(new Date(fields.capturadoLocal),'America/Mexico_City','yyyy-MM-dd HH:mm:ss')]);
-  }
-  const detail = entries.map(([label,value]) => '<tr><td style="padding:10px 12px;color:#435951;font-weight:bold;border-bottom:1px solid #e5ebe7;width:38%">'+e(label)+'</td><td style="padding:10px 12px;color:#163129;border-bottom:1px solid #e5ebe7;white-space:pre-wrap">'+e(value)+'</td></tr>').join('');
-  const subject = 'OLEOLAB | Nueva alerta de seguridad · '+record[0];
-  const url = ScriptApp.getService().getUrl();
-  const body = 'Estimado equipo,\n\nSe ha registrado una nueva alerta de seguridad.\nFolio: '+record[0]+'\n'+entries.map(([k,v])=>k+': '+v).join('\n')+'\n\nConsulta el sistema interno para seguimiento: '+url+'\n\nSeguridad e Higiene | OLEOLAB. Mensaje automático y de uso interno.';
-  const htmlBody = '<div style="background:#f2f6f3;padding:24px;font-family:Arial,sans-serif;color:#163129"><div style="max-width:650px;margin:auto;background:#fff;border:1px solid #dce6e1;border-radius:14px;overflow:hidden"><div style="padding:24px;background:#0d4a35;color:#fff;border-bottom:5px solid #a9cf38"><div style="font-size:12px;letter-spacing:2px">OLEOLAB · SEGURIDAD E HIGIENE</div><h1 style="font-size:24px;margin:10px 0 0">Nueva alerta de seguridad</h1></div><div style="padding:24px"><p>Estimado equipo,</p><p>Se ha registrado una nueva alerta en el sistema de Seguridad Industrial. Agradecemos su apoyo para revisar el evento y realizar el seguimiento correspondiente.</p><div style="background:#eaf5ee;border-radius:8px;padding:14px"><strong>Folio: '+e(record[0])+'</strong><br>Estado: '+e(record[3])+'</div><h2 style="font-size:17px;margin-top:24px">Información del reporte</h2><table role="presentation" style="border-collapse:collapse;width:100%;font-size:14px">'+detail+'</table><p style="font-size:13px;color:#52675f">'+(full?'Las evidencias se consultan dentro del expediente, conforme a los permisos. Pueden estar pendientes de sincronización.':'Por confidencialidad, los datos personales y médicos están reservados al personal autorizado.')+'</p><p><a href="'+e(url)+'" style="display:inline-block;padding:13px 20px;background:#087a50;color:white;text-decoration:none;border-radius:7px;font-weight:bold">Consultar sistema de seguridad</a></p><p>Atentamente,<br><strong>Seguridad e Higiene | OLEOLAB</strong></p></div><div style="background:#f0f5f1;padding:16px;font-size:11px;color:#52675f">Notificación automática · Información de uso interno y confidencial. No responder a este mensaje.</div></div></div>';
+function mailSubject47_(config,record,fields){
+  const tokens={folio:record[0],evento:mailValue47_('evento',fields.evento),area:mailValue47_('area',fields.area),estado:record[3]};
+  return config.subject.replace(/\{(folio|evento|area|estado)\}/g,(_,k)=>String(tokens[k]||'').replace(/[\r\n]/g,' ')).slice(0,250);
+}
+function mailEntries47_(type,config,record,fields,full=true,context={}){
+  const values={...fields,status:record[3],author:record[2],due:record[5]||'Sin definir',actor:context.actor,note:context.note,owners:record[4]};
+  if(fields.capturadoLocal&&!isNaN(Date.parse(fields.capturadoLocal)))values.captured=Utilities.formatDate(new Date(fields.capturadoLocal),'America/Mexico_City','yyyy-MM-dd HH:mm:ss');
+  const selected=mailFieldDefs47_(type).filter(([key])=>config.fields.includes(key)&&(full||MAIL_SUMMARY47_.includes(key)));
+  return selected.filter(([key])=>values[key]!=null&&values[key]!==''&&(!Array.isArray(values[key])||values[key].length)).map(([key,label])=>[label,mailValue47_(key,values[key])+(full&&fields[key+'Otro']?' · '+fields[key+'Otro']:'')]);
+}
+function mailContent47_(type,config,record,fields,full=true,context={}){
+  const e=escapeMail_,entries=mailEntries47_(type,config,record,fields,full,context),subject=mailSubject47_(config,record,fields),url=ScriptApp.getService().getUrl();
+  const detail=entries.map(([label,value])=>'<tr><td style="padding:10px 12px;color:#435951;font-weight:bold;border-bottom:1px solid #e5ebe7;width:38%">'+e(label)+'</td><td style="padding:10px 12px;color:#163129;border-bottom:1px solid #e5ebe7;white-space:pre-wrap">'+e(value)+'</td></tr>').join('');
+  const note=type==='new'?(full?'Las evidencias se consultan dentro del expediente conforme a los permisos. Pueden estar pendientes de sincronización.':'Por confidencialidad, los datos personales y médicos están reservados al personal autorizado.'):context.evidenceText||'';
+  const body=['Estimado equipo,',config.title,config.intro,'Folio: '+record[0],...entries.map(([k,v])=>k+': '+v),note,'Consulta el sistema interno: '+url,'Seguridad e higiene | Oleolab. Mensaje automático de uso interno.'].filter(Boolean).join('\n\n');
+  const htmlBody='<div style="background:#f2f6f3;padding:24px;font-family:Arial,sans-serif;color:#163129"><div style="max-width:650px;margin:auto;background:#fff;border:1px solid #dce6e1;border-radius:14px;overflow:hidden"><div style="padding:24px;background:#0d4a35;color:#fff;border-bottom:5px solid #a9cf38"><div style="font-size:12px">Oleolab · Seguridad e higiene</div><h1 style="font-size:24px;margin:10px 0 0">'+e(config.title)+'</h1></div><div style="padding:24px"><p>Estimado equipo,</p><p style="white-space:pre-wrap">'+e(config.intro)+'</p><div style="background:#eaf5ee;border-radius:8px;padding:14px"><strong>Folio: '+e(record[0])+'</strong></div>'+(detail?'<h2 style="font-size:17px;margin-top:24px">Información del reporte</h2><table role="presentation" style="border-collapse:collapse;width:100%;font-size:14px">'+detail+'</table>':'')+(note?'<p style="font-size:13px;color:#52675f;white-space:pre-wrap">'+e(note)+'</p>':'')+'<p><a href="'+e(url)+'" style="display:inline-block;padding:13px 20px;background:#087a50;color:white;text-decoration:none;border-radius:7px;font-weight:bold">Consultar sistema de seguridad</a></p><p>Atentamente,<br><strong>Seguridad e higiene | Oleolab</strong></p></div><div style="background:#f0f5f1;padding:16px;font-size:11px;color:#52675f">Notificación automática · Información de uso interno y confidencial. No responder a este mensaje.</div></div></div>';
   return {subject,body,htmlBody};
 }
-
-function autoAlertMail_(id) {
-  const record = find_(id).r;
-  const fields = JSON.parse(record[6]);
-  const recipients = alertRecipients_(record, fields);
-  for (const recipient of recipients) {
-    // Registrar antes de enviar: un reintento no vuelve a mandar un correo
-    // cuyo resultado sea incierto. Los estados se auditan en NOTIFICACIONES.
-    const lock = LockService.getScriptLock();
-    lock.waitLock(10000);
-    let row;
-    try {
-      if (rows_('NOTIFICACIONES').some(r => r[0] === id && r[3].startsWith('Auto:') && r[4] === recipient.email)) continue;
-      const sheet = sheet_('NOTIFICACIONES');
-      sheet.appendRow([id,new Date(),record[2],'Auto: enviando',recipient.email]);
-      row = sheet.getLastRow();
-      SpreadsheetApp.flush();
-    } finally { lock.releaseLock(); }
-    let status = 'Auto: enviado';
-    try {
-      const mail = alertMailContent_(record, fields, recipient.full);
-      MailApp.sendEmail({to:recipient.email,subject:mail.subject,body:mail.body,htmlBody:mail.htmlBody,name:'OLEOLAB | Seguridad e Higiene'});
-    } catch (err) {
-      status = 'Auto: error';
-      console.error('Correo '+id+': '+err.message);
-    }
+// Una alerta conserva su plan de envío inicial para que cambios futuros en la
+// plantilla no alteren destinatarios ni disparen nuevos envíos en reintentos.
+function initialMailPlan47_(record,fields){
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    const logs=rows_('NOTIFICACIONES').filter(r=>r[0]===record[0]),existing=logs.find(r=>r[3]==='Plan automático');
+    if(existing)return JSON.parse(existing[4]);
+    if(logs.some(r=>r[3].startsWith('Auto:')))return null; // Alertas previas: no reenviar.
+    const config=mailConfig47_('new'),plan={config,recipients:alertRecipients_(record,fields,config)};
+    sheet_('NOTIFICACIONES').appendRow([record[0],new Date(),record[2],'Plan automático',JSON.stringify(plan)]);
+    SpreadsheetApp.flush();return plan;
+  }finally{lock.releaseLock()}
+}
+function autoAlertMail_(id){
+  const record=find_(id).r,fields=JSON.parse(record[6]),plan=initialMailPlan47_(record,fields);
+  if(!plan||!plan.config.enabled)return;
+  for(const recipient of plan.recipients){
+    const lock=LockService.getScriptLock();lock.waitLock(10000);let row;
+    try{
+      if(rows_('NOTIFICACIONES').some(r=>r[0]===id&&r[3].startsWith('Auto:')&&r[4]===recipient.email))continue;
+      const sheet=sheet_('NOTIFICACIONES');
+      sheet.appendRow([id,new Date(),record[2],'Auto: enviando',recipient.email]);row=sheet.getLastRow();SpreadsheetApp.flush();
+    }finally{lock.releaseLock()}
+    let status='Auto: enviado';
+    try{
+      const eligible=alertRecipients_(record,fields,plan.config).find(x=>x.email===recipient.email);
+      if(!eligible){status='Auto: omitido';}
+      else{
+        const mail=mailContent47_('new',plan.config,record,fields,recipient.full&&eligible.full);
+        MailApp.sendEmail({to:recipient.email,subject:mail.subject,body:mail.body,htmlBody:mail.htmlBody,name:'Oleolab | Seguridad e higiene'});
+      }
+    }catch(err){status='Auto: error';console.error('Correo '+id+': '+err.message)}
     sheet_('NOTIFICACIONES').getRange(row,4).setValue(status);
   }
 }
-
-function alertMailStatus(id) {
-  const u = user_(), record = find_(id).r;
-  if (record[2] !== u.email && !manager_(u)) throw Error('Sin permiso');
-  const recipients = alertRecipients_(record, JSON.parse(record[6]));
-  const logs = rows_('NOTIFICACIONES').filter(r=>r[0]===id&&r[3].startsWith('Auto:'));
-  return {expected:recipients.length,sent:logs.filter(r=>r[3]==='Auto: enviado').length,failed:logs.filter(r=>r[3]==='Auto: error').length,uncertain:logs.filter(r=>r[3]==='Auto: enviando').length};
+function alertMailStatus(id){
+  const u=user_(),record=find_(id).r;if(record[2]!==u.email&&!manager_(u))throw Error('Sin permiso');
+  const records=rows_('NOTIFICACIONES').filter(r=>r[0]===id),plan=records.find(r=>r[3]==='Plan automático'),logs=records.filter(r=>r[3].startsWith('Auto:'));
+  const expected=plan?JSON.parse(plan[4]).recipients.length:logs.length?logs.length:alertRecipients_(record,JSON.parse(record[6])).length;
+  return {expected,sent:logs.filter(r=>r[3]==='Auto: enviado').length,failed:logs.filter(r=>r[3]==='Auto: error').length,uncertain:logs.filter(r=>r[3]==='Auto: enviando').length};
 }
-
 
 // v4.6: Catálogos administrables; los nombres históricos nunca se sobrescriben.
 const CATALOG_NAMES46_={area:'Áreas y departamentos',turno:'Turnos',lesion:'Tipos de lesión',parte:'Partes del cuerpo',clasificacion:'Clasificación de lesiones',riesgos:'Factores de riesgo',epp:'Equipos de protección personal',eppAdecuado:'EPP adecuado',traslado:'Traslado médico'};
@@ -365,7 +432,7 @@ function saveCatalogOption(key,action,oldValue,newValue,expected){
     let value='';
     if(action==='add'||action==='rename'){
       if(typeof newValue!=='string')throw Error('Escribe un nombre');
-      value=newValue.trim().replace(/\s+/g,' ');
+      value=sentence47_(newValue.trim().replace(/\s+/g,' '));
       if(!value||value.length>150||/^[=+@'-]/.test(value)||/[\x00-\x1f\x7f]/.test(value))throw Error('Nombre inválido (máximo 150 caracteres; sin fórmulas)');
       if(action==='rename'&&value===old.value)throw Error('No hay cambios');
       if(opts.some(x=>x.active&&x!==old&&catalogNorm46_(x.value)===catalogNorm46_(value)))throw Error('Ya existe una opción activa con ese nombre');

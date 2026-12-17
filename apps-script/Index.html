@@ -640,7 +640,7 @@
       font-size:11px;
       color:#087a50;
       font-weight:800;
-      text-transform:uppercase;
+      text-transform:none;
       letter-spacing:.08em
     }
     .perm-grid {
@@ -1384,7 +1384,7 @@
 @media(max-width:480px){.sso-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Dashboard ejecutivo v4.6.1 */
+/* Dashboard ejecutivo v4.7.0 */
 .dash-451 .sso-filters { margin: 20px 0; }
 .dash-kpis451 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
 .dash-kpi451 { min-width:0; border:1px solid #dfe9e3; border-radius:15px; background:#fff; padding:14px 16px; box-shadow:0 4px 14px #07372808; }
@@ -1441,20 +1441,41 @@
 .catalog46-row .catalog46-actions .secondary{border:1px solid #dce6e1}
 @media(max-width:600px){.catalog46-controls{grid-template-columns:1fr}.catalog46-row{align-items:flex-start;flex-direction:column;gap:8px}.catalog46-actions{justify-content:flex-start;width:100%}.catalog46-actions button{min-height:44px}}
 </style>
+<style>
+.mail47-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}
+.mail47-editor,.mail47-preview{min-width:0;border:1px solid #dce6e1;border-radius:14px;background:#fff;padding:16px}
+.mail47-editor h3,.mail47-preview h3{margin:18px 0 10px;color:#163129}
+.mail47-inputs{display:grid;gap:12px}
+.mail47-inputs label{display:block;margin-bottom:5px}
+.mail47-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mail47-check{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid #e1e9e2;border-radius:10px;margin:0!important;font-size:.87rem;overflow-wrap:anywhere}
+.mail47-check input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:#087a50}
+.mail47-preview{background:#f5f8f5;position:sticky;top:12px}
+.mail47-envelope{border:1px solid #dce6e1;border-radius:12px;background:#fff;overflow:hidden}
+.mail47-head{background:#0d4a35;color:white;padding:16px;border-bottom:4px solid #a9cf38}
+.mail47-head h3{color:white;margin:8px 0 0;overflow-wrap:anywhere}
+.mail47-body{padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mail47-folio{background:#eaf5ee;border-radius:8px;padding:10px;margin:10px 0}
+.mail47-line{border-bottom:1px solid #e5ebe7;padding:10px 0;font-size:.85rem}
+.mail47-line b{display:block;color:#435951;margin-bottom:3px}
+.mail47-subject{font-size:.86rem;overflow-wrap:anywhere;margin:8px 0 14px}
+.mail47-status{background:#eaf5ee;color:#087a50;padding:8px 12px;border-radius:10px;font-size:.85rem;margin-bottom:10px}
+@media(max-width:800px){.mail47-layout{grid-template-columns:1fr}.mail47-preview{position:static}}@media(max-width:480px){.mail47-checks{grid-template-columns:1fr}.mail47-editor,.mail47-preview{padding:12px}}
+</style>
 </head>
 <body>
 <header>
-<img alt="OLEOLAB" src="https://raw.githubusercontent.com/mr-roberth/Almacen/main/assets/oleolab-logo.png">
+<img alt="Oleolab" src="https://raw.githubusercontent.com/mr-roberth/Almacen/main/assets/oleolab-logo.png">
 <div>
-<small style="color:#bde7c9">SEGURIDAD E HIGIENE</small>
-<h1>Seguridad Industrial</h1>
+<small style="color:#bde7c9">Seguridad e higiene</small>
+<h1>Seguridad industrial</h1>
 <span id="identity">
 </span>
 </div>
 <div class="head-tools">
 <div id="offlineNotice" hidden role="status" aria-live="polite">
 </div>
-<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.6.1</button>
+<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.7.0</button>
 <button class="head-btn" id="account" hidden>Cuenta</button>
 </div>
 </header>
@@ -1468,10 +1489,10 @@
 <div id="view">
 </div>
 </main>
-<footer>OLEOLAB · Sistema interno de seguridad</footer>
+<footer>Oleolab · Sistema interno de seguridad</footer>
 <script>
     let D,tab='Inicio',activeActions=0;
-    const APP_BUILD=40601,APP_VERSION='4.6.1';
+    const APP_BUILD=40700,APP_VERSION='4.7.0';
     let nextRelease=null,checking=false;
     const preview=!(typeof google!=='undefined'&&google.script&&google.script.run);
     const $=id=>document.getElementById(id);
@@ -1527,10 +1548,17 @@
       if(t.includes('gráfica'))return 'Dashboard';
       return ''
     }
+function sentence47_(value){
+  if(Array.isArray(value))return value.map(sentence47_);
+  if(typeof value!=='string'||!/[A-ZÁÉÍÓÚÜÑ]/.test(value)||value!==value.toUpperCase())return value;
+  let s=value.toLocaleLowerCase('es-MX').replace(/(^|[.!?]\s+)([a-záéíóúüñ])/g,(_,p,l)=>p+l.toUpperCase());
+  s=s.replace(/\b(epp|ti|dh|pt|mp|erp|sso|kpi|pdf|html|sql|gps|usb|iso)\b/gi,m=>m.toUpperCase()).replace(/\boleolab\b/gi,'Oleolab');
+  return s.replace(/\bpanico\b/gi,'pánico').replace(/\bmedica\b/gi,'médica');
+}
     function select(opts){
       let s=el('select');
       for(let v of opts){
-        let o=el('option',v);
+        let o=el('option',sentence47_(v));
         o.value=v;
         s.append(o)
       }
@@ -1591,6 +1619,7 @@
       if(tab==='Mis asignadas')listing(true);
       if(tab==='Usuarios')users();
       if(tab==='Catálogos'&&D.u.role==='Admin')catalogs46();
+      if(tab==='Correo automático'&&D.u.role==='Admin')void renderMail47();
       if(tab==='Auditoría'&&D.u.owner)void renderAudit();
       if(!preview){
         void saveOfflineDraft();
@@ -1827,12 +1856,12 @@
         const eventLabels={'ACCIDENTE DE TRABAJO':'Accidente de trabajo','INCIDENTE SIN LESIÓN':'Incidente sin lesión','CASI ACCIDENTE':'Casi accidente','CONDICIÓN INSEGURA':'Condición insegura','ACTO INSEGURO':'Acto inseguro'};
         dashDonut451(dashCard451(grid,'Tipos de evento','Distribución de reportes','Escudo'),counts(filtered,x=>eventLabels[x.fields.evento]||'Sin clasificar',Object.values(eventLabels)));
         dashDonut451(dashCard451(grid,'Estado de atención','Avance de los expedientes','Correcto'),counts(filtered,x=>x.status,['Cerrado','Abierto','En proceso']));
-        dashHorizontal451(dashCard451(grid,'Áreas con más reportes','Hasta 10 áreas con mayor número de eventos','Lugar',true),counts(filtered,x=>x.fields.area).sort((a,b)=>b[1]-a[1]).slice(0,10),'#527fb7');
-        dashColumns451(dashCard451(grid,'Eventos por turno','Frecuencia de ocurrencia','Reloj'),counts(filtered,x=>({'MAÑANA':'Mañana','TARDE':'Tarde','NOCHE':'Noche'})[x.fields.turno]||x.fields.turno,['Mañana','Tarde','Noche','Sin clasificar']),'#e6a23c');
+        dashHorizontal451(dashCard451(grid,'Áreas con más reportes','Hasta 10 áreas con mayor número de eventos','Lugar',true),counts(filtered,x=>sentence47_(x.fields.area)).sort((a,b)=>b[1]-a[1]).slice(0,10),'#527fb7');
+        dashColumns451(dashCard451(grid,'Eventos por turno','Frecuencia de ocurrencia','Reloj'),counts(filtered,x=>({'MAÑANA':'Mañana','TARDE':'Tarde','NOCHE':'Noche'})[x.fields.turno]||sentence47_(x.fields.turno),['Mañana','Tarde','Noche','Sin clasificar']),'#e6a23c');
         dashColumns451(dashCard451(grid,'Día de ocurrencia','Patrón semanal de reportes','Calendario'),counts(filtered,x=>weekdays[(x.d.getUTCDay()+6)%7],weekdays),'#158568');
         const sev=counts(filtered,x=>['1','2','3','4','5'].includes(String(x.fields.severidad))?String(x.fields.severidad):'Sin dato',['1','2','3','4','5']);
         dashColumns451(dashCard451(grid,'Severidad preliminar','Nivel 1–5 registrado en la alerta','Condicion'),sev,'#9275bb');
-        const classification=counts(acc,x=>({'LESIÓN LEVE':'Lesión leve','REQUIERE VALORACIÓN MEDICA':'Valoración médica','CON INCAPACIDAD':'Con incapacidad','POR DETERMINAR':'Por determinar'})[x.fields.clasificacion]||x.fields.clasificacion||'Sin clasificar');
+        const classification=counts(acc,x=>({'LESIÓN LEVE':'Lesión leve','REQUIERE VALORACIÓN MEDICA':'Valoración médica','CON INCAPACIDAD':'Con incapacidad','POR DETERMINAR':'Por determinar'})[x.fields.clasificacion]||sentence47_(x.fields.clasificacion)||'Sin clasificar');
         dashHorizontal451(dashCard451(grid,'Clasificación inicial de accidentes','Según la captura original','Accidente'),classification.sort((a,b)=>b[1]-a[1]),'#bd6b82');
         const note=el('small','Los indicadores se calculan con los datos ya capturados. Los registros sin fecha válida quedan fuera del filtro temporal. No se solicitan datos adicionales al guardar seguimiento.');
         output.append(note);
@@ -1841,6 +1870,7 @@
       draw();
     }
     const icons={
+      'Correo automático':'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 7 9-7"/>',
       'Catálogos':'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h8"/>',
       Inicio:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>','Nueva alerta':'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',Seguimiento:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/>',Dashboard:'<path d="M4 19V5M4 19h17M8 15v-4M13 15V7M18 15v-7"/>',Usuarios:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/>'
     };
@@ -1869,11 +1899,11 @@
     }
     function home(){
       let hero=el('div',undefined,'hero');
-      hero.append(el('div','PREVENCIÓN · SEGURIDAD E HIGIENE','eyebrow'),el('h2','Cada reporte cuenta.'),el('p','Identifica riesgos, reporta incidentes y da seguimiento a las acciones correctivas.'));
+      hero.append(el('div','Prevención · Seguridad e higiene','eyebrow'),el('h2','Cada reporte cuenta.'),el('p','Identifica riesgos, reporta incidentes y da seguimiento a las acciones correctivas.'));
       if(D.u.views.includes('Nueva alerta'))hero.append(button('Reportar incidente',()=>go('Nueva alerta')));
       $('view').append(hero);
       let q=el('div',undefined,'quick');
-      for(let [t,l] of [['Nueva alerta','Captura guiada'],['Seguimiento','Consulta expedientes'],['Dashboard','Indicadores de seguridad'],['Usuarios','Administrar accesos'],['Catálogos','Editar opciones del formulario']]){
+      for(let [t,l] of [['Nueva alerta','Captura guiada'],['Seguimiento','Consulta expedientes'],['Dashboard','Indicadores de seguridad'],['Usuarios','Administrar accesos'],['Catálogos','Editar opciones del formulario'],['Correo automático','Configurar notificaciones']]){
         if(!D.u.views.includes(t))continue;
         let b=button('',()=>go(t));
         b.append(icon(t),el('strong',t),el('small',l));
@@ -2014,7 +2044,7 @@
       let groups=groupsFor();
       step=Math.min(step,groups.length-1);
       let current=groups[step],last=step===groups.length-1,head=el('div',undefined,'stephead');
-      head.append(el('small',step===0?'EMPEZAR':'PASO '+(step+1)+' DE '+groups.length),el('small',step===0?'Selecciona una opción':Math.round((step+1)/groups.length*100)+'%'));
+      head.append(el('small',step===0?'Empezar':'Paso '+(step+1)+' de '+groups.length),el('small',step===0?'Selecciona una opción':Math.round((step+1)/groups.length*100)+'%'));
       s.append(head);
       let track=el('div',undefined,'track'),fill=el('i');
       fill.style.width=(step===0?12:(step+1)/groups.length*100)+'%';
@@ -2031,7 +2061,7 @@
           let b=button('',()=>changeEvent(v));
           b.className='event-card'+(draft.evento===v?' chosen':'');
           let content=el('div');
-          content.append(el('strong',v),el('small',desc));
+          content.append(el('strong',sentence47_(v)),el('small',desc));
           let badge=el('span',undefined,'event-icon event-'+i);
           badge.append(icon(i));
           b.append(badge,content,el('span','›','chevron'));
@@ -2040,7 +2070,7 @@
         s.append(cards);
         return
       }
-      let chip=el('div',draft.evento,'event-chip');
+      let chip=el('div',sentence47_(draft.evento),'event-chip');
       s.append(chip);
       let steps=el('div',undefined,'steps');
       groups.forEach((g,i)=>steps.append(el('span',g[0],i===step?'current':'')));
@@ -2094,7 +2124,7 @@
                 }else draft[k]=v
               };
               controls[k].push(i);
-              lb.append(i,document.createTextNode(v+(previous.includes(v)?' (opción anterior)':'')));
+              lb.append(i,document.createTextNode(sentence47_(v)+(previous.includes(v)?' (opción anterior)':'')));
               o.append(lb)
             });
             w.append(o);
@@ -2126,7 +2156,7 @@
             if(t==='area'&&!preview){
               const former=draft[k]&&!D.areas.includes(draft[k])?draft[k]:'';
               i=select(['',...D.areas,...(former?[former]:[])]);
-              if(former)i.lastElementChild.textContent=former+' (opción anterior)';
+              if(former)i.lastElementChild.textContent=sentence47_(former)+' (opción anterior)';
             }
             else{
               i=el(t==='textarea'?'textarea':'input');
@@ -2250,7 +2280,7 @@
         p.replaceChildren();
         const matches=all.filter(a=>(st.selectedIndex===0||a.status===st.value)&&[a.id,a.fields.area,a.fields.evento,a.owners].join(' ').toLowerCase().includes(q.value.toLowerCase()));
         if(!matches.length)p.append(el('div','No hay alertas para mostrar.','empty'));
-        matches.forEach(a=>{const b=el('div',undefined,'entry');b.append(el('h3',(a.fields.evento||'Sin clasificar')+' · '+(a.fields.area||'Sin área')),el('span',a.status,'status '+a.status),el('p',a.id+' | Severidad '+(a.fields.severidad||'—')));
+        matches.forEach(a=>{const b=el('div',undefined,'entry');b.append(el('h3',sentence47_(a.fields.evento||'Sin clasificar')+' · '+sentence47_(a.fields.area||'Sin área')),el('span',a.status,'status '+a.status),el('p',a.id+' | Severidad '+(a.fields.severidad||'—')));
           if(!a.limited)b.append(el('p','Responsables: '+(a.owners||'Sin asignar')),el('p','Compromiso: '+(a.due||'Sin definir')));
           b.append(button(a.limited?'Ver resumen':'Ver expediente',()=>openAlert(a)));p.append(b);
         });
@@ -2322,7 +2352,7 @@
         const grid = el('div', undefined, 'case-grid');
         body.append(grid);
         selected.forEach(([k, label, type]) => {
-          caseField(grid, label, a.fields[k], fieldIcons[k], type === 'textarea' || longFields.has(k));
+          caseField(grid, label, Array.isArray(type)||type==='area'?sentence47_(a.fields[k]):a.fields[k], fieldIcons[k], type === 'textarea' || longFields.has(k));
           if (a.fields[k + 'Otro']) {
             caseField(grid, otherLabel(k), a.fields[k + 'Otro'], 'Hechos', true);
           }
@@ -2349,7 +2379,7 @@
       heading.append(title, el('span', a.status, 'status ' + a.status));
       s.prepend(heading);
       const subtitle = el('div', undefined, 'case-subtitle');
-      subtitle.append(icon('Seguimiento'), el('span', [a.fields.evento, a.fields.area].filter(Boolean).join(' · ')));
+      subtitle.append(icon('Seguimiento'), el('span', [a.fields.evento,a.fields.area].filter(Boolean).map(sentence47_).join(' · ')));
       s.append(subtitle);
 
       const toolbar = el('div', undefined, 'ui-actions case-toolbar');
@@ -2468,7 +2498,7 @@
         const actions = el('div', undefined, 'ui-actions');
         actions.append(button('Guardar seguimiento', async () => {
           const result=await api('updateAlert',a.id,status.value,owners.value,due.value,note.value,d.version);
-          await refresh();msg(result.warnings&&result.warnings.length?'Seguimiento guardado. Revisa correos en NOTIFICACIONES: '+result.warnings.join(', '):'Seguimiento guardado correctamente');
+          await refresh();msg(result.warnings&&result.warnings.length?'Seguimiento guardado. Revisa correos en la hoja de notificaciones: '+result.warnings.join(', '):'Seguimiento guardado correctamente');
         }));
         follow.append(actions);
       }
@@ -2485,7 +2515,7 @@
           msg('Correo enviado');
         }));
         const link = el('a', 'Compartir por WhatsApp', 'case-share-link');
-        link.href = 'https://wa.me/?text=' + encodeURIComponent('Alerta de seguridad OLEOLAB: ' + a.id + ' | ' + a.status + ' | Consulte el sistema interno.');
+        link.href = 'https://wa.me/?text=' + encodeURIComponent('Alerta de seguridad Oleolab: ' + a.id + ' | ' + a.status + ' | Consulte el sistema interno.');
         link.target = '_blank';
         link.rel = 'noopener';
         link.prepend(icon('Enviar'));
@@ -2528,12 +2558,13 @@
       function drawEditor(){
         edit.replaceChildren();
         const title=el('h3',editing?'Cambiar nombre':'Agregar opción');
-        const input=el('input');input.maxLength=150;input.placeholder='Nombre de la opción';input.value=editing||'';
+        const input=el('input');input.maxLength=150;input.placeholder='Nombre de la opción';input.value=sentence47_(editing||'');
         field(edit,'Nombre',input);edit.prepend(title);
         const actions=el('div',undefined,'ui-actions');
         const save=button(editing?'Guardar nombre':'Agregar opción',async()=>{
           if(!input.value.trim()){input.focus();throw Error('Escribe un nombre');}
-          await change(editing?'rename':'add',editing,input.value);
+          if(editing&&input.value.trim()===sentence47_(editing)){msg('No hay cambios en el nombre.');return;}
+          await change(editing?'rename':'add',editing,sentence47_(input.value.trim()));
         });
         actions.append(save);
         if(editing){const cancel=button('Cancelar',()=>{editing=null;drawEditor()});cancel.classList.add('secondary');actions.append(cancel);}
@@ -2562,10 +2593,10 @@
         if(!matches.length)list.append(el('div','No hay opciones con estos filtros.','empty'));
         for(const o of matches){
           const row=el('div',undefined,'catalog46-row'),label=el('div',undefined,'catalog46-title'),actions=el('div',undefined,'catalog46-actions');
-          label.append(el('strong',o.value),el('span',o.protected?'Activa · protegida':o.active?'Activa':'Inactiva','catalog46-state'+(o.active?'':' off')));
+          label.append(el('strong',sentence47_(o.value)),el('span',o.protected?'Activa · protegida':o.active?'Activa':'Inactiva','catalog46-state'+(o.active?'':' off')));
           if(o.active&&!o.protected){
             const b=button('Editar',()=>{editing=o.value;drawEditor();edit.scrollIntoView({block:'nearest'});edit.querySelector('input').focus()});b.classList.add('secondary');actions.append(b);
-            const disable=button('Desactivar',async()=>{if(window.confirm('¿Desactivar “'+o.value+'” para nuevas capturas?'))await change('disable',o.value,'')});
+            const disable=button('Desactivar',async()=>{if(window.confirm('¿Desactivar “'+sentence47_(o.value)+'” para nuevas capturas?'))await change('disable',o.value,'')});
             disable.classList.add('secondary');disable.disabled=enabled<=1;actions.append(disable);
           }else if(!o.active)actions.append(button('Reactivar',()=>change('enable',o.value,'')));
           row.append(label,actions);list.append(row);
@@ -2575,6 +2606,80 @@
       search.oninput=()=>{catalogFilter46=search.value;draw()};
       status.onchange=()=>{catalogStatus46=status.value;draw()};
       drawEditor();draw();
+    }
+    let mailType47='new';
+    async function renderMail47(){
+      if(D.u.role!=='Admin')return;
+      const s=section('Correo automático');
+      s.append(el('p','Personaliza las notificaciones por evento, el asunto y los datos incluidos. Solo los usuarios autorizados reciben información completa.'));
+      if(preview){s.append(el('div','Disponible con una cuenta administradora corporativa.','empty'));return}
+      const loading=el('p','Cargando configuración…');s.append(loading);
+      let settings;
+      try{settings=await api('getMailSettings')}catch(e){loading.textContent=e.message||String(e);s.append(button('Reintentar',()=>render()));return}
+      if(tab!=='Correo automático'||!s.isConnected)return;loading.remove();
+      const drafts={};settings.forEach(x=>drafts[x.type]=JSON.parse(JSON.stringify(x.config)));
+      const type=select([]);for(const x of settings){const option=el('option',x.label);option.value=x.type;type.append(option)}
+      type.value=mailType47||'new';
+      const bar=el('div',undefined,'catalog46-controls');field(bar,'Tipo de notificación',type);
+      const reload=button('Actualizar configuración',async()=>{
+        if(settings.some(x=>mailSig47(drafts[x.type])!==mailSig47(x.config))&&!window.confirm('¿Descartar los cambios sin guardar?'))return;
+        render();
+      });reload.classList.add('secondary');bar.append(reload);s.append(bar);
+      const layout=el('div',undefined,'mail47-layout'),editor=el('div',undefined,'mail47-editor'),previewBox=el('div',undefined,'mail47-preview');layout.append(editor,previewBox);s.append(layout);
+      const mailSig47=c=>JSON.stringify([c.enabled,c.subject,c.title,c.intro,c.fields,c.groups,c.attachments]);
+      const sample={folio:'SEG-0001',evento:'Condición insegura',area:'Almacén de PT',estado:'Abierto',status:'Abierto',author:'colaborador@oleolab.mx',fechaEvento:'17/12/2026',horaEvento:'10:30',fechaReporte:'17/12/2026',horaReporte:'10:45',turno:'Mañana',trabajador:'Persona de ejemplo',puesto:'Operador',supervisor:'Supervisor de ejemplo',lesion:'Golpe o moretón',parte:'Manos o dedos',clasificacion:'Lesión leve',actividad:'Inspección de área',que:'Se detectó una condición insegura durante una inspección.',como:'Ejemplo de descripción',objeto:'Equipo de trabajo',testigos:'Persona de ejemplo',acciones:'Se delimitó el área.',eppAdecuado:'Sí',severidad:'2',riesgos:'Falta de orden y limpieza',epp:'Guantes de protección',traslado:'No',avisoNombre:'Responsable de ejemplo',avisoPuesto:'Supervisor',captured:'17/12/2026 10:45',due:'20/12/2026',actor:'admin@oleolab.mx',note:'Se registró una acción preventiva.',owners:'responsable@oleolab.mx'};
+      let limited=false;
+      function checkbox(parent,label,checked,fn){
+        const l=el('label',undefined,'mail47-check'),i=el('input');i.type='checkbox';i.checked=checked;i.onchange=()=>fn(i.checked);l.append(i,document.createTextNode(label));parent.append(l);return i;
+      }
+      function drawPreview(item){
+        const c=drafts[item.type];previewBox.replaceChildren();previewBox.append(el('h3','Vista previa del correo'),el('small','Ejemplo ficticio; no se enviará ningún mensaje.'));
+        if(item.type==='new')checkbox(previewBox,'Simular destinatario con acceso limitado',limited,v=>{limited=v;drawPreview(item)});
+        const values={...sample,status:item.type==='closure'?'Cerrado':sample.status,estado:item.type==='closure'?'Cerrado':sample.estado};
+        const subject=c.subject.replace(/\{(folio|evento|area|estado)\}/g,(_,k)=>values[k]);
+        const subj=el('div',undefined,'mail47-subject');subj.append(el('b','Asunto: '),document.createTextNode(subject));previewBox.append(subj);
+        if(!c.enabled)previewBox.append(el('div','Envío automático desactivado','mail47-status'));
+        const env=el('div',undefined,'mail47-envelope'),head=el('div',undefined,'mail47-head'),body=el('div',undefined,'mail47-body');head.append(el('small','Oleolab · Seguridad e higiene'),el('h3',c.title));body.append(el('p','Estimado equipo,'),el('p',c.intro),el('div','Folio: '+sample.folio,'mail47-folio'));
+        const show=item.fields.filter(([k])=>c.fields.includes(k)&&(item.type!=='new'||!limited||['evento','area','status'].includes(k)));
+        show.forEach(([k,label])=>{const line=el('div',undefined,'mail47-line');line.append(el('b',label),el('span',values[k]||'Dato de ejemplo'));body.append(line)});
+        if(item.type==='closure')body.append(el('p',c.attachments?'Se adjuntarán evidencias disponibles, sujetas al límite de tamaño.':'Las evidencias se consultarán dentro del expediente.'));
+        if(item.type==='new'&&limited)body.append(el('p','Información personal y médica reservada al personal autorizado.'));
+        body.append(el('p','Consultar sistema de seguridad'),el('small','Información de uso interno y confidencial.'));env.append(head,body);previewBox.append(env);
+      }
+      function draw(){
+        const item=settings.find(x=>x.type===type.value);if(!item)return;
+        const c=drafts[item.type];editor.replaceChildren();
+        function change(){drawPreview(item)}
+        checkbox(editor,'Activar envío automático',c.enabled,v=>{c.enabled=v;change()});
+        editor.append(el('h3','Contenido del correo'));
+        const grid=el('div',undefined,'mail47-inputs');
+        for(const [key,label,max] of [['subject','Asunto',180],['title','Título dentro del mensaje',120],['intro','Mensaje inicial',1200]]){
+          const input=el(key==='intro'?'textarea':'input');input.value=c[key];input.maxLength=max;if(key==='intro')input.rows=4;
+          input.oninput=()=>{c[key]=input.value;change()};field(grid,label,input);
+        }
+        editor.append(grid,el('small','Variables disponibles en el asunto: {folio}, {evento}, {area}, {estado}. El folio y acceso al portal siempre se incluyen en el mensaje.'));
+        editor.append(el('h3','Datos que se enviarán'));
+        const fieldChecks=el('div',undefined,'mail47-checks');
+        item.fields.forEach(([key,label])=>checkbox(fieldChecks,label,c.fields.includes(key),v=>{c.fields=item.fields.map(x=>x[0]).filter(x=>x===key?v:c.fields.includes(x));change()}));
+        editor.append(fieldChecks);
+        if(item.type==='new'){
+          editor.append(el('h3','Destinatarios automáticos'));
+          const groups=el('div',undefined,'mail47-checks');item.groups.forEach(([key,label])=>checkbox(groups,label,c.groups.includes(key),v=>{c.groups=item.groups.map(x=>x[0]).filter(x=>x===key?v:c.groups.includes(x));change()}));editor.append(groups,el('small','Los involucrados sin acceso al expediente solo reciben los campos seleccionados de tipo de evento, área y estatus, nunca datos personales ni médicos.'));
+        }else{
+          editor.append(el('h3','Destinatarios'),el('p',item.type==='assignment'?'Responsables activos asignados a la alerta, con permiso de seguimiento.':'Administradores corporativos activos.'));
+          if(item.type==='closure')checkbox(editor,'Adjuntar las evidencias de seguimiento',c.attachments,v=>{c.attachments=v;change()});
+        }
+        const actions=el('div',undefined,'ui-actions');
+        actions.append(button('Guardar configuración',async()=>{
+          const answer=await api('saveMailSettings',item.type,c,item.revision);
+          settings[settings.findIndex(x=>x.type===item.type)]=answer;drafts[item.type]=JSON.parse(JSON.stringify(answer.config));
+          if(s.isConnected&&type.value===item.type)draw();
+          msg('Configuración guardada. Se aplicará a las próximas notificaciones de este tipo.');
+        }));
+        const reset=button('Descartar cambios',()=>{drafts[item.type]=JSON.parse(JSON.stringify(item.config));draw()});reset.classList.add('secondary');actions.append(reset);editor.append(actions);
+        change();
+      }
+      type.onchange=()=>{mailType47=type.value;limited=false;draw()};draw();
     }
     function users(){
       if(D.u.role!=='Admin')return;
@@ -2598,7 +2703,7 @@
       s.append(f,el('h3','Vistas autorizadas'));
       let perms=el('div',undefined,'perm-grid'),checks={
       };
-      for(let k of ['Nueva alerta','Seguimiento','Dashboard','Usuarios','Catálogos']){
+      for(let k of ['Nueva alerta','Seguimiento','Dashboard','Usuarios','Catálogos','Correo automático']){
         let l=el('label'),x=el('input');
         x.type='checkbox';
         checks[k]=x;
@@ -2608,7 +2713,7 @@
       s.append(perms);
       function setPerm(list){
         for(let [k,x] of Object.entries(checks)){
-          x.disabled=role.value==='Admin'||['Usuarios','Catálogos'].includes(k)||role.value==='Direccion'&&k==='Nueva alerta';
+          x.disabled=role.value==='Admin'||['Usuarios','Catálogos','Correo automático'].includes(k)||role.value==='Direccion'&&k==='Nueva alerta';
           x.checked=role.value==='Admin'||!x.disabled&&list.includes(k)
         }
       }
@@ -2658,7 +2763,7 @@
     function startPreview(role){
       D={
         u:{
-          email:'Demostración',role,views:role==='Admin'?['Nueva alerta','Seguimiento','Dashboard','Usuarios','Catálogos']:['Nueva alerta']
+          email:'Demostración',role,views:role==='Admin'?['Nueva alerta','Seguimiento','Dashboard','Usuarios','Catálogos','Correo automático']:['Nueva alerta']
         },fields:[["fechaEvento","¿Cuándo ocurrió? · Fecha","date"],["horaEvento","Hora aproximada del evento","time"],["fechaReporte","Fecha del reporte (automática)","date"],["horaReporte","Hora del reporte (automática)","time"],["area","Área o departamento","area"],["turno","Turno del evento",["MAÑANA","TARDE","NOCHE"]],["trabajador","Nombre de la persona involucrada","text"],["puesto","Puesto de la persona involucrada","text"],["supervisor","Supervisor del área","text"],["evento","¿Qué deseas reportar?",["ACCIDENTE DE TRABAJO","INCIDENTE SIN LESIÓN","CASI ACCIDENTE","CONDICIÓN INSEGURA","ACTO INSEGURO"]],["lesion","¿Qué lesiones presenta?",["GOLPE O MORETÓN","CORTADURA O HERIDA","RASPADURA O RASGUÑO","QUEMADURA","TORCEDURA (ESGUINCE)","DOLOR O LESIÓN MUSCULAR","FRACTURA (HUESO ROTO)","HINCHAZÓN","APLASTAMIENTO O ATRAPAMIENTO","LESIÓN EN LA CABEZA","SANGRADO","AFECTACIÓN EMOCIONAL (CRISIS DE PANICO O SUSTO INTENSO)","OTRA LESIÓN","NO PRESENTA LESIÓN","POR DETERMINAR"],true,"multi"],["clasificacion","Clasificación inicial de la lesión",["LESIÓN LEVE","REQUIERE VALORACIÓN MEDICA","CON INCAPACIDAD","POR DETERMINAR"]],["actividad","¿Qué actividad se realizaba?","textarea"],["que","Describe lo ocurrido o el riesgo observado","textarea"],["como","¿Cómo ocurrió?","textarea"],["objeto","Equipo, herramienta u objeto involucrado","textarea",false],["parte","¿Qué partes del cuerpo resultaron lesionadas?",["CABEZA O ROSTRO","OJOS","CUELLO","ESPALDA","PECHO O ABDOMEN","BRAZO U HOMBRO","MANOS O DEDOS","PIERNA O RODILLA","PIE O TOBILLO","OTRA"],true,"multi"],["testigos","Nombre de los testigos, si los hubo","text",false],["acciones","¿Qué acciones inmediatas se tomaron?","textarea"],["eppAdecuado","¿El área cuenta con EPP adecuado?",["Sí","No","Parcialmente"],false],["severidad","Severidad preliminar del evento (1 baja – 5 crítica)",["1","2","3","4","5"]],["riesgos","¿Qué factores de riesgo identificaste?",["Falta de orden y limpieza","Herramienta o equipo defectuoso","Falta de capacitación o procedimiento","Distracción o error humano","Incumplimiento de normas de seguridad","Fatiga o exceso de horas laborales","Otro"],false,"multi"],["epp","¿Qué EPP utilizaba la persona?",["Casco de seguridad","Lentes o goggles de protección","Calzado industrial","Guantes de protección","Protección auditiva","Arnés de seguridad","Ninguno"],false,"multi"],["traslado","¿Se requirió traslado a un centro médico?",["Sí","No"]],["avisoNombre","¿A quién se informó? · Nombre","text",false],["avisoPuesto","Puesto de la persona informada","text",false],["aviso","Persona informada (registro anterior)","text",false]],areas:[],users:[],alerts:[],summary:[]
       };
       $('identity').textContent='Demostración · '+role;
@@ -2678,7 +2783,7 @@
       let mark=el('div',undefined,'login-mark');
       mark.append(icon('Escudo'));
       s.prepend(mark);
-      s.append(el('div','OLEOLAB · ACCESO CORPORATIVO','role-chip'),el('p','Reporta incidentes y protege a tu equipo.'),el('small',preview?'El acceso seguro requiere el despliegue privado de Google Workspace. Esta página pública solo permite explorar la interfaz.':'Tu identidad se verifica con tu cuenta de Google Workspace. No se guardan contraseñas en la aplicación.'));
+      s.append(el('div','Oleolab · Acceso corporativo','role-chip'),el('p','Reporta incidentes y protege a tu equipo.'),el('small',preview?'El acceso seguro requiere el despliegue privado de Google Workspace. Esta página pública solo permite explorar la interfaz.':'Tu identidad se verifica con tu cuenta de Google Workspace. No se guardan contraseñas en la aplicación.'));
       if(preview){
         s.append(button('Explorar como colaborador',()=>startPreview('Colaborador')));
         let admin=button('Explorar como administrador',()=>startPreview('Admin'));
@@ -3005,7 +3110,7 @@
           }
           try{
             const m=await rpcOffline('alertMailStatus',item.id);
-            if(m.sent<m.expected||m.failed||m.uncertain)mailWarning=' · Hay notificaciones de correo por verificar en NOTIFICACIONES.';
+            if(m.sent<m.expected||m.failed||m.uncertain)mailWarning=' · Hay notificaciones de correo por verificar en la hoja de notificaciones.';
           }catch(e){
             mailWarning=' · No se pudo confirmar el estado de los correos.'
           }
