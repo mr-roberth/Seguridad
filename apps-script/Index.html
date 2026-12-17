@@ -1384,7 +1384,7 @@
 @media(max-width:480px){.sso-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Dashboard ejecutivo v4.6.0 */
+/* Dashboard ejecutivo v4.6.1 */
 .dash-451 .sso-filters { margin: 20px 0; }
 .dash-kpis451 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
 .dash-kpi451 { min-width:0; border:1px solid #dfe9e3; border-radius:15px; background:#fff; padding:14px 16px; box-shadow:0 4px 14px #07372808; }
@@ -1454,7 +1454,7 @@
 <div class="head-tools">
 <div id="offlineNotice" hidden role="status" aria-live="polite">
 </div>
-<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.6.0</button>
+<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.6.1</button>
 <button class="head-btn" id="account" hidden>Cuenta</button>
 </div>
 </header>
@@ -1471,7 +1471,7 @@
 <footer>OLEOLAB · Sistema interno de seguridad</footer>
 <script>
     let D,tab='Inicio',activeActions=0;
-    const APP_BUILD=40600,APP_VERSION='4.6.0';
+    const APP_BUILD=40601,APP_VERSION='4.6.1';
     let nextRelease=null,checking=false;
     const preview=!(typeof google!=='undefined'&&google.script&&google.script.run);
     const $=id=>document.getElementById(id);
@@ -2521,7 +2521,7 @@
       function install(result){D.catalogs=result.catalogs;D.fields=result.fields;D.areas=result.areas;}
       async function change(action,old,value){
         const c=current();if(!c)throw Error('Selecciona una categoría');
-        const result=await api('saveCatalogOption',c.key,action,old,value,JSON.stringify(c.options));
+        const result=await api('saveCatalogOption',c.key,action,old,value,c.revision||JSON.stringify(c.options));
         install(result);
         if(tab==='Catálogos'&&s.isConnected){editing=null;drawEditor();draw();msg('Catálogo actualizado correctamente.');}
       }
@@ -2538,8 +2538,17 @@
         actions.append(save);
         if(editing){const cancel=button('Cancelar',()=>{editing=null;drawEditor()});cancel.classList.add('secondary');actions.append(cancel);}
         const reload=button('Actualizar lista',async()=>{
+          const pendingName=input.value, pendingEdit=editing, pendingKey=category.value;
           install(await api('listCatalogs'));
-          if(s.isConnected){editing=null;drawEditor();draw();msg('Catálogos actualizados');}
+          if(s.isConnected){
+            if(category.value===pendingKey){
+              const stillEditable=pendingEdit===null||current().options.some(o=>o.value===pendingEdit&&o.active&&!o.protected);
+              editing=stillEditable?pendingEdit:null;drawEditor();
+              if(stillEditable)edit.querySelector('input').value=pendingName;
+              msg(stillEditable?'Catálogos actualizados. Puedes continuar con tu cambio.':'La opción que editabas cambió; revisa el catálogo.');
+            }
+            draw();
+          }
         });reload.classList.add('secondary');actions.append(reload);edit.append(actions);
         input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save.click()}});
       }

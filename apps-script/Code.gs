@@ -294,6 +294,22 @@ const CATALOG_NAMES46_={area:'Áreas y departamentos',turno:'Turnos',lesion:'Tip
 const CATALOG_PROTECTED46_={lesion:['NO PRESENTA LESIÓN','POR DETERMINAR'],epp:['Ninguno']};
 function catalogProtected46_(key,value){return (CATALOG_PROTECTED46_[key]||[]).includes(value)}
 function catalogNorm46_(v){return String(v).trim().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+// La revisión se genera en el servidor a partir de tuplas, no del orden
+// de propiedades de objetos (google.script.run puede reordenarlas).
+function catalogRevision46_(options){
+  return 'v1:'+JSON.stringify(options.map(o=>[o.value,o.active,o.protected]));
+}
+function catalogExpected46_(expected,options){
+  if(typeof expected!=='string')return false;
+  const current=catalogRevision46_(options);
+  if(expected.startsWith('v1:'))return expected===current;
+  // Compatibilidad con pestañas 4.6.0 que enviaban JSON de objetos.
+  try{
+    const legacy=JSON.parse(expected);
+    if(!Array.isArray(legacy)||legacy.some(o=>!o||typeof o.value!=='string'||typeof o.active!=='boolean'||typeof o.protected!=='boolean'))return false;
+    return catalogRevision46_(legacy)===current;
+  }catch(e){return false;}
+}
 function catalogStateLocked46_(){
   let sh=sheet_('CATALOGOS_OPCIONES');
   if(!sh){
@@ -313,7 +329,7 @@ function catalogStateLocked46_(){
   return Object.keys(CATALOG_NAMES46_).map(key=>{
     const options=rows.filter(r=>r[0]===key&&r[1]).map(r=>({value:r[1],active:r[2]==='Activo',protected:catalogProtected46_(key,r[1])}));
     if(!options.some(x=>x.active))throw Error('Catálogo sin opciones activas: '+CATALOG_NAMES46_[key]);
-    return {key,label:CATALOG_NAMES46_[key],options};
+    return {key,label:CATALOG_NAMES46_[key],options,revision:catalogRevision46_(options)};
   });
 }
 function catalogState46_(){
@@ -340,7 +356,7 @@ function saveCatalogOption(key,action,oldValue,newValue,expected){
     u=user_();if(u.role!=='Admin')throw Error('Solo administradores');
     if(!Object.prototype.hasOwnProperty.call(CATALOG_NAMES46_,key)||!['add','rename','disable','enable'].includes(action))throw Error('Operación no válida');
     const catalogs=catalogStateLocked46_(),cat=catalogs.find(c=>c.key===key);
-    if(expected!==JSON.stringify(cat.options))throw Error('Otro administrador modificó este catálogo. Actualiza la lista antes de guardar.');
+    if(!catalogExpected46_(expected,cat.options))throw Error('El catálogo cambió desde que lo abriste. Actualiza la lista y vuelve a guardar.');
     const opts=cat.options,old=opts.find(x=>x.value===oldValue);
     if(action!=='add'&&!old)throw Error('Opción no encontrada');
     if(old&&old.protected&&(action==='rename'||action==='disable'))throw Error('Esta opción está protegida por la lógica del formulario');
@@ -366,7 +382,8 @@ function saveCatalogOption(key,action,oldValue,newValue,expected){
     const rows=catalogs.flatMap(c=>c.options.map(x=>[c.key,x.value,x.active?'Activo':'Inactivo']));
     sh.getRange(2,1,rows.length,3).setNumberFormat('@').setValues(rows.map(r=>r.map(safe_)));
     SpreadsheetApp.flush();
-    result={catalogs,...catalogForm46_(catalogs)};
+    const savedCatalogs=catalogStateLocked46_();
+    result={catalogs:savedCatalogs,...catalogForm46_(savedCatalogs)};
     reference=key+' · '+(oldValue||'')+(value?' → '+value:'');
   }finally{lock.releaseLock()}
   auditAction_(u,({add:'Alta de opción',rename:'Cambio de nombre de opción',disable:'Desactivación de opción',enable:'Reactivación de opción'})[action],reference);
