@@ -14,8 +14,8 @@ function db_(){return dbExecution_||(dbExecution_=SpreadsheetApp.openById(P.getP
 function sheet_(n){return db_().getSheetByName(n)}
 function rows_(n){return sheet_(n).getDataRange().getDisplayValues().slice(1)}
 function user_(userRows){const email=Session.getActiveUser().getEmail().toLowerCase();const u=(userRows||rows_('USUARIOS')).find(r=>r[0].toLowerCase()===email&&r[3].toLowerCase()==='true');if(!email||!u)throw Error('Acceso no autorizado');return {email,role:u[2],name:u[1],views:views_(u),owner:email===OWNER_EMAIL_&&u[2]==='Admin'}}
-const VIEWS=['Nueva alerta','Seguimiento','Dashboard','Usuarios'];
-function views_(r){if(r[2]==='Admin')return VIEWS.slice();const base={Colaborador:['Nueva alerta'],Responsable:['Nueva alerta','Seguimiento'],Seguridad:['Nueva alerta','Seguimiento','Dashboard'],Direccion:['Dashboard']};const defaults=base[r[2]]||[];const v=r.length<5||r[4]===''?defaults:r[4]==='NINGUNA'?[]:r[4].split(',');return v.filter(x=>VIEWS.includes(x)&&x!=='Usuarios'&&(r[2]!=='Direccion'||x!=='Nueva alerta'))}
+const VIEWS=['Nueva alerta','Seguimiento','Dashboard','Usuarios','Catálogos'];
+function views_(r){if(r[2]==='Admin')return VIEWS.slice();const base={Colaborador:['Nueva alerta'],Responsable:['Nueva alerta','Seguimiento'],Seguridad:['Nueva alerta','Seguimiento','Dashboard'],Direccion:['Dashboard']};const defaults=base[r[2]]||[];const v=r.length<5||r[4]===''?defaults:r[4]==='NINGUNA'?[]:r[4].split(',');return v.filter(x=>VIEWS.includes(x)&&!['Usuarios','Catálogos'].includes(x)&&(r[2]!=='Direccion'||x!=='Nueva alerta'))}
 function requireView_(u,v){if(!u.views.includes(v))throw Error('Vista no autorizada');}
 function migratePermissions_(){const s=sheet_('USUARIOS');if(s.getRange(1,5).getDisplayValue()==='')s.getRange(1,5).setValue('Vistas');}
 function manager_(u){return ['Admin','Seguridad'].includes(u.role)}
@@ -25,6 +25,8 @@ function visible_(u,r){return manager_(u)||r[2]===u.email||r[4].split(',').inclu
 function data() {
   const userRows = rows_('USUARIOS'), u = user_(userRows);
   const canFollow = u.views.includes('Seguimiento'), canDash = u.views.includes('Dashboard');
+  const catalog = catalogState46_();
+  const form = catalogForm46_(catalog);
   const records = canFollow || canDash ? rows_('ALERTAS').filter(r => !r[7]) : [];
   const alerts = canFollow ? records.map(r => {
     const full = visible_(u,r), f = JSON.parse(r[6]);
@@ -33,8 +35,9 @@ function data() {
   }) : [];
   return {
     u,
-    fields:u.views.includes('Nueva alerta')||canFollow?FIELDS:[],
-    areas:u.views.includes('Nueva alerta')||canDash?rows_('CATALOGOS').map(r=>r[0]).filter(Boolean):[],
+    fields:u.views.includes('Nueva alerta')||canFollow?form.fields:[],
+    areas:u.views.includes('Nueva alerta')||canDash?form.areas:[],
+    catalogs:u.role==='Admin'?catalog:[],
     users:u.role==='Admin'?userRows.map(userRow_):[],
     alerts,
     summary:canDash?records.map(r=>{
@@ -43,7 +46,59 @@ function data() {
     }):[]
   };
 }
-function createAlert(d,requestId,capturedAt){const u=user_();requireView_(u,'Nueva alerta');if(u.role==='Direccion')throw Error('Solo consulta');if(!d||typeof d!=='object')throw Error('Reporte inválido');const event=FIELDS.find(f=>f[0]==='evento');if(!event[2].includes(d.evento))throw Error('Tipo de evento inválido');const out={};for(const f of FIELDS){const [k,l,t,,m]=f;if(!applicable_(k,d))continue;let v=d[k];if(required_(f,d)&&(!v||Array.isArray(v)&&!v.length||typeof v==='string'&&!v.trim()))throw Error('Falta '+l);if(v==null||v===''||Array.isArray(v)&&!v.length)continue;if(Array.isArray(t)){if(m==='multi'){if(!Array.isArray(v)||v.some(x=>!t.includes(x))||!selectedValid_(k,v))throw Error('Revise '+l);v=[...new Set(v)]}else if(!t.includes(v))throw Error('Revise '+l)}else{if(typeof v!=='string'||v.length>5000)throw Error('Revise '+l);v=v.trim();if(t==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(v)||t==='time'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))throw Error('Fecha u hora inválida');if(t==='area'&&!rows_('CATALOGOS').some(r=>r[0]===v))throw Error('Área inválida')}out[k]=v;if(otherSelected_(v)){const detail=d[k+'Otro'];if(typeof detail!=='string'||!detail.trim()||detail.trim().length>500)throw Error('Especifica la opción Otro: '+l);out[k+'Otro']=detail.trim()}}const now=new Date();out.fechaReporte=Utilities.formatDate(now,'America/Mexico_City','yyyy-MM-dd');out.horaReporte=Utilities.formatDate(now,'America/Mexico_City','HH:mm:ss');out.aviso=[out.avisoNombre,out.avisoPuesto].filter(Boolean).join(' · ');if(requestId!=null&&!uuidOffline_(requestId))throw Error('Identificador de captura inválido');if(typeof capturedAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(capturedAt)&&!isNaN(Date.parse(capturedAt)))out.capturadoLocal=capturedAt;const id='SEG-'+(requestId||Utilities.getUuid());const lock=LockService.getScriptLock();lock.waitLock(10000);try{const current=user_();requireView_(current,'Nueva alerta');if(current.role==='Direccion'||current.email!==u.email)throw Error('Sin permiso');const prior=rows_('ALERTAS').find(r=>r[0]===id);if(prior){if(prior[2]!==u.email)throw Error('Identificador ocupado');if(prior[7])throw Error('Alerta eliminada por administración');}else{sheet_('ALERTAS').appendRow([id,now,u.email,'Abierto','','',JSON.stringify(out)]);}if(!rows_('SEGUIMIENTO').some(r=>r[0]===id))sheet_('SEGUIMIENTO').appendRow([id,now,u.email,'Abierto','Registro inicial']);SpreadsheetApp.flush()}finally{lock.releaseLock()}auditAction_(u,'Registro de alerta',id);try{autoAlertMail_(id)}catch(e){console.error('Notificación automática pendiente: '+id+' · '+e.message)}return id}
+function createAlert(d,requestId,capturedAt){
+  const u=user_();requireView_(u,'Nueva alerta');if(u.role==='Direccion')throw Error('Solo consulta');
+  if(!d||typeof d!=='object')throw Error('Reporte inválido');
+  if(requestId!=null&&!uuidOffline_(requestId))throw Error('Identificador de captura inválido');
+  const captured=typeof capturedAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(capturedAt)&&!isNaN(Date.parse(capturedAt));
+  const id='SEG-'+(requestId||Utilities.getUuid()), lock=LockService.getScriptLock();lock.waitLock(15000);
+  try{
+    const current=user_();requireView_(current,'Nueva alerta');if(current.role==='Direccion'||current.email!==u.email)throw Error('Sin permiso');
+    const prior=rows_('ALERTAS').find(r=>r[0]===id);
+    if(prior){
+      if(prior[2]!==u.email)throw Error('Identificador ocupado');
+      if(prior[7])throw Error('Alerta eliminada por administración');
+    }else{
+      // Las capturas en cola pueden contener opciones que estaban en el formulario anterior.
+      // Se aceptan únicamente valores conocidos del catálogo (incluidos los archivados) en ese flujo.
+      const form=catalogForm46_(catalogStateLocked46_(),!!requestId&&captured);
+      const event=form.fields.find(f=>f[0]==='evento');
+      if(!event[2].includes(d.evento))throw Error('Tipo de evento inválido');
+      const out={};
+      for(const f of form.fields){
+        const [k,l,t,,m]=f;if(!applicable_(k,d))continue;let v=d[k];
+        if(required_(f,d)&&(!v||Array.isArray(v)&&!v.length||typeof v==='string'&&!v.trim()))throw Error('Falta '+l);
+        if(v==null||v===''||Array.isArray(v)&&!v.length)continue;
+        if(Array.isArray(t)){
+          if(m==='multi'){
+            if(!Array.isArray(v)||v.some(x=>!t.includes(x))||!selectedValid_(k,v))throw Error('Revise '+l);
+            v=[...new Set(v)];
+          }else if(!t.includes(v))throw Error('Revise '+l);
+        }else{
+          if(typeof v!=='string'||v.length>5000)throw Error('Revise '+l);
+          v=v.trim();
+          if(t==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(v)||t==='time'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))throw Error('Fecha u hora inválida');
+          if(t==='area'&&!form.areas.includes(v))throw Error('Área inválida');
+        }
+        out[k]=v;
+        if((Array.isArray(t)||t==='area')&&otherSelected_(v)){
+          const detail=d[k+'Otro'];if(typeof detail!=='string'||!detail.trim()||detail.trim().length>500)throw Error('Especifica la opción Otro: '+l);
+          out[k+'Otro']=detail.trim();
+        }
+      }
+      const now=new Date();out.fechaReporte=Utilities.formatDate(now,'America/Mexico_City','yyyy-MM-dd');
+      out.horaReporte=Utilities.formatDate(now,'America/Mexico_City','HH:mm:ss');
+      out.aviso=[out.avisoNombre,out.avisoPuesto].filter(Boolean).join(' · ');
+      if(captured)out.capturadoLocal=capturedAt;
+      sheet_('ALERTAS').appendRow([id,now,u.email,'Abierto','','',JSON.stringify(out)]);
+    }
+    if(!rows_('SEGUIMIENTO').some(r=>r[0]===id))sheet_('SEGUIMIENTO').appendRow([id,new Date(),u.email,'Abierto','Registro inicial']);
+    SpreadsheetApp.flush();
+  }finally{lock.releaseLock()}
+  auditAction_(u,'Registro de alerta',id);
+  try{autoAlertMail_(id)}catch(e){console.error('Notificación automática pendiente: '+id+' · '+e.message)}
+  return id;
+}
 function findRaw_(id){const records=rows_('ALERTAS');const i=records.findIndex(r=>r[0]===id);if(i<0)throw Error('No existe');return {i:i+2,r:records[i]}}
 function find_(id){const a=findRaw_(id);if(a.r[7])throw Error('Alerta eliminada por administración');return a}
 function detail(id) {
@@ -117,7 +172,7 @@ function saveUser(email,name,role,active,views,expected){
   if(typeof email!=='string'||typeof name!=='string'||!name.trim()||name.length>180)throw Error('Nombre o correo inválido');
   email=email.trim().toLowerCase();
   if(!/^[a-z0-9._%+-]+@oleolab\.mx$/.test(email)||!['Admin','Seguridad','Responsable','Colaborador','Direccion'].includes(role)||email===OWNER_EMAIL_)throw Error('Usuario inválido o cuenta protegida');
-  if(!Array.isArray(views)||views.some(v=>!VIEWS.includes(v)||v==='Usuarios'&&role!=='Admin'||v==='Nueva alerta'&&role==='Direccion'))throw Error('Vistas inválidas');
+  if(!Array.isArray(views)||views.some(v=>!VIEWS.includes(v)||['Usuarios','Catálogos'].includes(v)&&role!=='Admin'||v==='Nueva alerta'&&role==='Direccion'))throw Error('Vistas inválidas');
   const vals=[email,safe_(name.trim()),role,!!active,role==='Admin'?VIEWS.join(','):[...new Set(views)].join(',')||'NINGUNA'];
   const lock=LockService.getScriptLock();lock.waitLock(15000);
   let u, result, action;
@@ -231,4 +286,89 @@ function alertMailStatus(id) {
   const recipients = alertRecipients_(record, JSON.parse(record[6]));
   const logs = rows_('NOTIFICACIONES').filter(r=>r[0]===id&&r[3].startsWith('Auto:'));
   return {expected:recipients.length,sent:logs.filter(r=>r[3]==='Auto: enviado').length,failed:logs.filter(r=>r[3]==='Auto: error').length,uncertain:logs.filter(r=>r[3]==='Auto: enviando').length};
+}
+
+
+// v4.6: Catálogos administrables; los nombres históricos nunca se sobrescriben.
+const CATALOG_NAMES46_={area:'Áreas y departamentos',turno:'Turnos',lesion:'Tipos de lesión',parte:'Partes del cuerpo',clasificacion:'Clasificación de lesiones',riesgos:'Factores de riesgo',epp:'Equipos de protección personal',eppAdecuado:'EPP adecuado',traslado:'Traslado médico'};
+const CATALOG_PROTECTED46_={lesion:['NO PRESENTA LESIÓN','POR DETERMINAR'],epp:['Ninguno']};
+function catalogProtected46_(key,value){return (CATALOG_PROTECTED46_[key]||[]).includes(value)}
+function catalogNorm46_(v){return String(v).trim().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function catalogStateLocked46_(){
+  let sh=sheet_('CATALOGOS_OPCIONES');
+  if(!sh){
+    const initialAreas=rows_('CATALOGOS').map(r=>r[0]).filter(x=>x&&x.trim());
+    const fallback=["Compras","Almacén de PT","Almacén de materias primas","Almacén de empaque","Almacén de mantenimiento","Extracción","Envasado","Formulación","Granel","Taller de mantenimiento","Plancha 1","Plancha 2","Plancha 3","Plancha 4","Plancha 5","Plancha 6","Tráfico y logística","Caseta de vigilancia","Selección","Oficina de calidad","Oficina DH","Oficina TI"];
+    const seeds=Object.keys(CATALOG_NAMES46_).flatMap(key=>{
+      const values=key==='area'?(initialAreas.length?initialAreas:fallback):FIELDS.find(f=>f[0]===key)[2];
+      return [...new Set(values)].map(v=>[key,v,'Activo']);
+    });
+    sh=db_().insertSheet('CATALOGOS_OPCIONES');
+    const rows=[['Categoría','Opción','Estado'],...seeds];
+    sh.getRange(1,1,rows.length,3).setNumberFormat('@').setValues(rows.map(r=>r.map(safe_)));
+    sh.setFrozenRows(1);sh.getRange(1,1,1,3).setBackground('#0d4a35').setFontColor('#ffffff');
+    SpreadsheetApp.flush();
+  }
+  const rows=sh.getDataRange().getDisplayValues().slice(1);
+  return Object.keys(CATALOG_NAMES46_).map(key=>{
+    const options=rows.filter(r=>r[0]===key&&r[1]).map(r=>({value:r[1],active:r[2]==='Activo',protected:catalogProtected46_(key,r[1])}));
+    if(!options.some(x=>x.active))throw Error('Catálogo sin opciones activas: '+CATALOG_NAMES46_[key]);
+    return {key,label:CATALOG_NAMES46_[key],options};
+  });
+}
+function catalogState46_(){
+  // La inicialización se serializa con las demás escrituras.
+  const lock=LockService.getScriptLock();lock.waitLock(15000);
+  try{return catalogStateLocked46_()}finally{lock.releaseLock()}
+}
+function catalogForm46_(state,includeArchived=false){
+  const map={};state.forEach(c=>map[c.key]=c.options.filter(x=>x.active||includeArchived).map(x=>x.value));
+  return {fields:FIELDS.map(f=>map[f[0]]&&f[0]!=='area'?[f[0],f[1],map[f[0]],...f.slice(3)]:f),areas:map.area};
+}
+function formCatalogs(){
+  const u=user_();requireView_(u,'Nueva alerta');
+  return catalogForm46_(catalogState46_());
+}
+function listCatalogs(){
+  const u=user_();if(u.role!=='Admin')throw Error('Solo administradores');
+  const catalogs=catalogState46_();return {catalogs,...catalogForm46_(catalogs)};
+}
+function saveCatalogOption(key,action,oldValue,newValue,expected){
+  const lock=LockService.getScriptLock();lock.waitLock(15000);
+  let u,result,reference;
+  try{
+    u=user_();if(u.role!=='Admin')throw Error('Solo administradores');
+    if(!Object.prototype.hasOwnProperty.call(CATALOG_NAMES46_,key)||!['add','rename','disable','enable'].includes(action))throw Error('Operación no válida');
+    const catalogs=catalogStateLocked46_(),cat=catalogs.find(c=>c.key===key);
+    if(expected!==JSON.stringify(cat.options))throw Error('Otro administrador modificó este catálogo. Actualiza la lista antes de guardar.');
+    const opts=cat.options,old=opts.find(x=>x.value===oldValue);
+    if(action!=='add'&&!old)throw Error('Opción no encontrada');
+    if(old&&old.protected&&(action==='rename'||action==='disable'))throw Error('Esta opción está protegida por la lógica del formulario');
+    if(action==='disable'&&(!old.active||opts.filter(x=>x.active).length<=1))throw Error('Debe mantenerse al menos una opción activa');
+    if(action==='enable'&&old.active||action==='rename'&&!old.active)throw Error('Estado inválido');
+    let value='';
+    if(action==='add'||action==='rename'){
+      if(typeof newValue!=='string')throw Error('Escribe un nombre');
+      value=newValue.trim().replace(/\s+/g,' ');
+      if(!value||value.length>150||/^[=+@'-]/.test(value)||/[\x00-\x1f\x7f]/.test(value))throw Error('Nombre inválido (máximo 150 caracteres; sin fórmulas)');
+      if(action==='rename'&&value===old.value)throw Error('No hay cambios');
+      if(opts.some(x=>x.active&&x!==old&&catalogNorm46_(x.value)===catalogNorm46_(value)))throw Error('Ya existe una opción activa con ese nombre');
+      if(action==='add'&&opts.some(x=>x.value===value))throw Error('La opción ya existe; reactívala desde la lista');
+      if(action==='rename')old.active=false;
+      const existing=opts.find(x=>x.value===value);
+      if(existing)existing.active=true;
+      else opts.push({value,active:true,protected:catalogProtected46_(key,value)});
+    }else{
+      if(action==='enable'&&opts.some(x=>x.active&&catalogNorm46_(x.value)===catalogNorm46_(old.value)))throw Error('Ya existe una opción activa equivalente');
+      old.active=action==='enable';
+    }
+    const sh=sheet_('CATALOGOS_OPCIONES');
+    const rows=catalogs.flatMap(c=>c.options.map(x=>[c.key,x.value,x.active?'Activo':'Inactivo']));
+    sh.getRange(2,1,rows.length,3).setNumberFormat('@').setValues(rows.map(r=>r.map(safe_)));
+    SpreadsheetApp.flush();
+    result={catalogs,...catalogForm46_(catalogs)};
+    reference=key+' · '+(oldValue||'')+(value?' → '+value:'');
+  }finally{lock.releaseLock()}
+  auditAction_(u,({add:'Alta de opción',rename:'Cambio de nombre de opción',disable:'Desactivación de opción',enable:'Reactivación de opción'})[action],reference);
+  return result;
 }

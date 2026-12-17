@@ -1384,7 +1384,7 @@
 @media(max-width:480px){.sso-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Dashboard ejecutivo v4.5.1 */
+/* Dashboard ejecutivo v4.6.0 */
 .dash-451 .sso-filters { margin: 20px 0; }
 .dash-kpis451 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
 .dash-kpi451 { min-width:0; border:1px solid #dfe9e3; border-radius:15px; background:#fff; padding:14px 16px; box-shadow:0 4px 14px #07372808; }
@@ -1425,6 +1425,22 @@
 }
 
 </style>
+<style>
+.catalog46-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:18px 0}
+.catalog46-controls label{display:block;margin:0 0 6px;font-weight:700}
+.catalog46-count{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;color:#50665d;font-size:.86rem}
+.catalog46-edit{background:#f0f6f2;border:1px solid #dce6e1;border-radius:14px;padding:14px;margin:12px 0}
+.catalog46-edit h3{margin:0 0 10px}
+.catalog46-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #dce6e1;padding:12px 0}
+.catalog46-row:last-child{border-bottom:0}
+.catalog46-title{min-width:0;overflow-wrap:anywhere;display:flex;align-items:flex-start;flex-direction:column;gap:5px}
+.catalog46-state{font-size:.75rem;padding:3px 8px;border-radius:12px;background:#e4f3e9;color:#087a50;font-weight:700}
+.catalog46-state.off{background:#eff0ee;color:#5b665e}
+.catalog46-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.catalog46-actions button{font-size:.8rem;padding:8px 12px;min-height:38px}
+.catalog46-row .catalog46-actions .secondary{border:1px solid #dce6e1}
+@media(max-width:600px){.catalog46-controls{grid-template-columns:1fr}.catalog46-row{align-items:flex-start;flex-direction:column;gap:8px}.catalog46-actions{justify-content:flex-start;width:100%}.catalog46-actions button{min-height:44px}}
+</style>
 </head>
 <body>
 <header>
@@ -1438,7 +1454,7 @@
 <div class="head-tools">
 <div id="offlineNotice" hidden role="status" aria-live="polite">
 </div>
-<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.5.1</button>
+<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.6.0</button>
 <button class="head-btn" id="account" hidden>Cuenta</button>
 </div>
 </header>
@@ -1455,7 +1471,7 @@
 <footer>OLEOLAB · Sistema interno de seguridad</footer>
 <script>
     let D,tab='Inicio',activeActions=0;
-    const APP_BUILD=40100,APP_VERSION='4.5.1';
+    const APP_BUILD=40600,APP_VERSION='4.6.0';
     let nextRelease=null,checking=false;
     const preview=!(typeof google!=='undefined'&&google.script&&google.script.run);
     const $=id=>document.getElementById(id);
@@ -1574,6 +1590,7 @@
       if(tab==='Seguimiento')listing();
       if(tab==='Mis asignadas')listing(true);
       if(tab==='Usuarios')users();
+      if(tab==='Catálogos'&&D.u.role==='Admin')catalogs46();
       if(tab==='Auditoría'&&D.u.owner)void renderAudit();
       if(!preview){
         void saveOfflineDraft();
@@ -1811,11 +1828,11 @@
         dashDonut451(dashCard451(grid,'Tipos de evento','Distribución de reportes','Escudo'),counts(filtered,x=>eventLabels[x.fields.evento]||'Sin clasificar',Object.values(eventLabels)));
         dashDonut451(dashCard451(grid,'Estado de atención','Avance de los expedientes','Correcto'),counts(filtered,x=>x.status,['Cerrado','Abierto','En proceso']));
         dashHorizontal451(dashCard451(grid,'Áreas con más reportes','Hasta 10 áreas con mayor número de eventos','Lugar',true),counts(filtered,x=>x.fields.area).sort((a,b)=>b[1]-a[1]).slice(0,10),'#527fb7');
-        dashColumns451(dashCard451(grid,'Eventos por turno','Frecuencia de ocurrencia','Reloj'),counts(filtered,x=>({'MAÑANA':'Mañana','TARDE':'Tarde','NOCHE':'Noche'})[x.fields.turno],['Mañana','Tarde','Noche','Sin clasificar']),'#e6a23c');
+        dashColumns451(dashCard451(grid,'Eventos por turno','Frecuencia de ocurrencia','Reloj'),counts(filtered,x=>({'MAÑANA':'Mañana','TARDE':'Tarde','NOCHE':'Noche'})[x.fields.turno]||x.fields.turno,['Mañana','Tarde','Noche','Sin clasificar']),'#e6a23c');
         dashColumns451(dashCard451(grid,'Día de ocurrencia','Patrón semanal de reportes','Calendario'),counts(filtered,x=>weekdays[(x.d.getUTCDay()+6)%7],weekdays),'#158568');
         const sev=counts(filtered,x=>['1','2','3','4','5'].includes(String(x.fields.severidad))?String(x.fields.severidad):'Sin dato',['1','2','3','4','5']);
         dashColumns451(dashCard451(grid,'Severidad preliminar','Nivel 1–5 registrado en la alerta','Condicion'),sev,'#9275bb');
-        const classification=counts(acc,x=>({'LESIÓN LEVE':'Lesión leve','REQUIERE VALORACIÓN MEDICA':'Valoración médica','CON INCAPACIDAD':'Con incapacidad','POR DETERMINAR':'Por determinar'})[x.fields.clasificacion]||'Sin clasificar');
+        const classification=counts(acc,x=>({'LESIÓN LEVE':'Lesión leve','REQUIERE VALORACIÓN MEDICA':'Valoración médica','CON INCAPACIDAD':'Con incapacidad','POR DETERMINAR':'Por determinar'})[x.fields.clasificacion]||x.fields.clasificacion||'Sin clasificar');
         dashHorizontal451(dashCard451(grid,'Clasificación inicial de accidentes','Según la captura original','Accidente'),classification.sort((a,b)=>b[1]-a[1]),'#bd6b82');
         const note=el('small','Los indicadores se calculan con los datos ya capturados. Los registros sin fecha válida quedan fuera del filtro temporal. No se solicitan datos adicionales al guardar seguimiento.');
         output.append(note);
@@ -1824,6 +1841,7 @@
       draw();
     }
     const icons={
+      'Catálogos':'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h8"/>',
       Inicio:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>','Nueva alerta':'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',Seguimiento:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/>',Dashboard:'<path d="M4 19V5M4 19h17M8 15v-4M13 15V7M18 15v-7"/>',Usuarios:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/>'
     };
     Object.assign(icons,{
@@ -1835,10 +1853,19 @@
       e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(icons[t]||icons.Inicio)+'</svg>';
       return e
     }
-    function go(t){
+    async function go(t){
       tab=t;
       render();
-      window.scrollTo(0,0)
+      window.scrollTo(0,0);
+      if(!preview&&navigator.onLine&&serverState!=='offline'&&t==='Nueva alerta'){
+        try{
+          const fresh=await api('formCatalogs');
+          if(tab!=='Nueva alerta')return;
+          const changed=JSON.stringify([D.fields,D.areas])!==JSON.stringify([fresh.fields,fresh.areas]);
+          D.fields=fresh.fields;D.areas=fresh.areas;
+          if(changed){render();msg('Catálogos actualizados. Las opciones anteriores de tu borrador se mantienen visibles.');}
+        }catch(e){/* La captura sin conexión mantiene las últimas opciones conocidas. */}
+      }
     }
     function home(){
       let hero=el('div',undefined,'hero');
@@ -1846,7 +1873,7 @@
       if(D.u.views.includes('Nueva alerta'))hero.append(button('Reportar incidente',()=>go('Nueva alerta')));
       $('view').append(hero);
       let q=el('div',undefined,'quick');
-      for(let [t,l] of [['Nueva alerta','Captura guiada'],['Seguimiento','Consulta expedientes'],['Dashboard','Indicadores de seguridad'],['Usuarios','Administrar accesos']]){
+      for(let [t,l] of [['Nueva alerta','Captura guiada'],['Seguimiento','Consulta expedientes'],['Dashboard','Indicadores de seguridad'],['Usuarios','Administrar accesos'],['Catálogos','Editar opciones del formulario']]){
         if(!D.u.views.includes(t))continue;
         let b=button('',()=>go(t));
         b.append(icon(t),el('strong',t),el('small',l));
@@ -1910,12 +1937,14 @@
       window.scrollTo(0,0)
     }
     function otherSelected(k,v){
+      const f=D&&D.fields.find(x=>x[0]===k);
+      if(!f||!Array.isArray(f[2])&&f[2]!=='area')return false;
       const vals=Array.isArray(v)?v:[v];
       return vals.some(x=>typeof x==='string'&&/^otr[oa](?: lesión)?$/i.test(x.trim()))
     }
     function otherLabel(k){
       return ({
-        lesion:'Especifica la otra lesión',parte:'Especifica la otra parte del cuerpo',riesgos:'Especifica el otro factor de riesgo'
+        area:'Especifica la otra área',turno:'Especifica el otro turno',lesion:'Especifica la otra lesión',parte:'Especifica la otra parte del cuerpo',riesgos:'Especifica el otro factor de riesgo'
       })[k]||'Especifica tu respuesta'
     }
     function missing(f){
@@ -2042,7 +2071,9 @@
           if(Array.isArray(t)){
             let o=el('div',undefined,'opts');
             controls[k]=[];
-            t.forEach(v=>{
+            const previous=(Array.isArray(draft[k])?draft[k]:[draft[k]]).filter(v=>v&&!t.includes(v));
+            const shown=[...t,...previous];
+            shown.forEach(v=>{
               let lb=el('label'),i=el('input');
               i.type=m==='multi'?'checkbox':'radio';
               i.name=k;
@@ -2063,12 +2094,12 @@
                 }else draft[k]=v
               };
               controls[k].push(i);
-              lb.append(i,document.createTextNode(v));
+              lb.append(i,document.createTextNode(v+(previous.includes(v)?' (opción anterior)':'')));
               o.append(lb)
             });
             w.append(o);
             w.className='wide';
-            if(t.some(v=>otherSelected(k,v))){
+            if(shown.some(v=>otherSelected(k,v))){
               let detail=el('div');
               detail.style.marginTop='10px';
               let x=el('textarea');
@@ -2092,7 +2123,11 @@
             }
           }else{
             let i;
-            if(t==='area'&&!preview)i=select(['',...D.areas]);
+            if(t==='area'&&!preview){
+              const former=draft[k]&&!D.areas.includes(draft[k])?draft[k]:'';
+              i=select(['',...D.areas,...(former?[former]:[])]);
+              if(former)i.lastElementChild.textContent=former+' (opción anterior)';
+            }
             else{
               i=el(t==='textarea'?'textarea':'input');
               if(t!=='textarea')i.type=t==='area'?'text':t;
@@ -2104,6 +2139,13 @@
             i.onchange=()=>draft[k]=i.value;
             controls[k]=i;
             w.append(i);
+            if(t==='area'&&!preview){
+              const detail=el('div'),x=el('textarea');x.maxLength=500;x.placeholder='Escribe aquí…';x.value=draft[k+'Otro']||'';
+              x.oninput=()=>draft[k+'Otro']=x.value;
+              detail.append(el('label',otherLabel(k)+' *'),x);w.append(detail);
+              const sync=()=>{const show=otherSelected(k,draft[k]);detail.hidden=!show;x.required=show;if(!show){delete draft[k+'Otro'];x.value=''}};
+              i.addEventListener('change',sync);sync();
+            }
             if(t==='textarea')w.className='wide'
           }
           g.append(w)
@@ -2460,6 +2502,71 @@
       const base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file);});
       return api('upload',id,{name:file.name,type:file.type,base64,clientKey:followKeys45.get(file),purpose:'Seguimiento'});
     }
+    let catalogKey46='area',catalogFilter46='',catalogStatus46='Todas';
+    function catalogs46(){
+      if(D.u.role!=='Admin')return;
+      const s=section('Catálogos del formulario');
+      s.append(el('p',preview?'Vista de demostración.':'Agrega, renombra, desactiva o reactiva opciones. Los reportes anteriores conservan su valor original.'));
+      if(preview){s.append(el('div','Disponible con una cuenta administradora corporativa.','empty'));return;}
+      const wrap=el('div',undefined,'catalog46-controls'),category=select([]),search=el('input'),status=select(['Todas','Activas','Inactivas']);
+      for(const cat of D.catalogs||[]){const o=el('option',cat.label);o.value=cat.key;category.append(o);}
+      category.value=catalogKey46;if(!category.value)category.selectedIndex=0;
+      search.placeholder='Buscar opción…';search.value=catalogFilter46;status.value=catalogStatus46;
+      field(wrap,'Categoría',category);field(wrap,'Buscar',search);field(wrap,'Estado',status);
+      s.append(wrap);
+      const edit=el('div',undefined,'catalog46-edit'),list=el('div'),count=el('div',undefined,'catalog46-count');
+      s.append(edit,count,list);
+      let editing=null;
+      function current(){return (D.catalogs||[]).find(c=>c.key===category.value)}
+      function install(result){D.catalogs=result.catalogs;D.fields=result.fields;D.areas=result.areas;}
+      async function change(action,old,value){
+        const c=current();if(!c)throw Error('Selecciona una categoría');
+        const result=await api('saveCatalogOption',c.key,action,old,value,JSON.stringify(c.options));
+        install(result);
+        if(tab==='Catálogos'&&s.isConnected){editing=null;drawEditor();draw();msg('Catálogo actualizado correctamente.');}
+      }
+      function drawEditor(){
+        edit.replaceChildren();
+        const title=el('h3',editing?'Cambiar nombre':'Agregar opción');
+        const input=el('input');input.maxLength=150;input.placeholder='Nombre de la opción';input.value=editing||'';
+        field(edit,'Nombre',input);edit.prepend(title);
+        const actions=el('div',undefined,'ui-actions');
+        const save=button(editing?'Guardar nombre':'Agregar opción',async()=>{
+          if(!input.value.trim()){input.focus();throw Error('Escribe un nombre');}
+          await change(editing?'rename':'add',editing,input.value);
+        });
+        actions.append(save);
+        if(editing){const cancel=button('Cancelar',()=>{editing=null;drawEditor()});cancel.classList.add('secondary');actions.append(cancel);}
+        const reload=button('Actualizar lista',async()=>{
+          install(await api('listCatalogs'));
+          if(s.isConnected){editing=null;drawEditor();draw();msg('Catálogos actualizados');}
+        });reload.classList.add('secondary');actions.append(reload);edit.append(actions);
+        input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save.click()}});
+      }
+      function draw(){
+        list.replaceChildren();count.replaceChildren();
+        const c=current();if(!c){list.append(el('p','No se encontraron catálogos. Actualiza la lista.'));return;}
+        const enabled=c.options.filter(o=>o.active).length;
+        count.append(el('span',enabled+' activas'),el('span',(c.options.length-enabled)+' inactivas'));
+        const q=search.value.toLowerCase().trim();
+        const matches=c.options.filter(o=>o.value.toLowerCase().includes(q)&&(status.value==='Todas'||o.active===(status.value==='Activas')));
+        if(!matches.length)list.append(el('div','No hay opciones con estos filtros.','empty'));
+        for(const o of matches){
+          const row=el('div',undefined,'catalog46-row'),label=el('div',undefined,'catalog46-title'),actions=el('div',undefined,'catalog46-actions');
+          label.append(el('strong',o.value),el('span',o.protected?'Activa · protegida':o.active?'Activa':'Inactiva','catalog46-state'+(o.active?'':' off')));
+          if(o.active&&!o.protected){
+            const b=button('Editar',()=>{editing=o.value;drawEditor();edit.scrollIntoView({block:'nearest'});edit.querySelector('input').focus()});b.classList.add('secondary');actions.append(b);
+            const disable=button('Desactivar',async()=>{if(window.confirm('¿Desactivar “'+o.value+'” para nuevas capturas?'))await change('disable',o.value,'')});
+            disable.classList.add('secondary');disable.disabled=enabled<=1;actions.append(disable);
+          }else if(!o.active)actions.append(button('Reactivar',()=>change('enable',o.value,'')));
+          row.append(label,actions);list.append(row);
+        }
+      }
+      category.onchange=()=>{catalogKey46=category.value;editing=null;drawEditor();draw()};
+      search.oninput=()=>{catalogFilter46=search.value;draw()};
+      status.onchange=()=>{catalogStatus46=status.value;draw()};
+      drawEditor();draw();
+    }
     function users(){
       if(D.u.role!=='Admin')return;
       let s=section('Administración de usuarios');
@@ -2482,7 +2589,7 @@
       s.append(f,el('h3','Vistas autorizadas'));
       let perms=el('div',undefined,'perm-grid'),checks={
       };
-      for(let k of ['Nueva alerta','Seguimiento','Dashboard','Usuarios']){
+      for(let k of ['Nueva alerta','Seguimiento','Dashboard','Usuarios','Catálogos']){
         let l=el('label'),x=el('input');
         x.type='checkbox';
         checks[k]=x;
@@ -2492,7 +2599,7 @@
       s.append(perms);
       function setPerm(list){
         for(let [k,x] of Object.entries(checks)){
-          x.disabled=role.value==='Admin'||k==='Usuarios'||role.value==='Direccion'&&k==='Nueva alerta';
+          x.disabled=role.value==='Admin'||['Usuarios','Catálogos'].includes(k)||role.value==='Direccion'&&k==='Nueva alerta';
           x.checked=role.value==='Admin'||!x.disabled&&list.includes(k)
         }
       }
@@ -2542,7 +2649,7 @@
     function startPreview(role){
       D={
         u:{
-          email:'Demostración',role,views:role==='Admin'?['Nueva alerta','Seguimiento','Dashboard','Usuarios']:['Nueva alerta']
+          email:'Demostración',role,views:role==='Admin'?['Nueva alerta','Seguimiento','Dashboard','Usuarios','Catálogos']:['Nueva alerta']
         },fields:[["fechaEvento","¿Cuándo ocurrió? · Fecha","date"],["horaEvento","Hora aproximada del evento","time"],["fechaReporte","Fecha del reporte (automática)","date"],["horaReporte","Hora del reporte (automática)","time"],["area","Área o departamento","area"],["turno","Turno del evento",["MAÑANA","TARDE","NOCHE"]],["trabajador","Nombre de la persona involucrada","text"],["puesto","Puesto de la persona involucrada","text"],["supervisor","Supervisor del área","text"],["evento","¿Qué deseas reportar?",["ACCIDENTE DE TRABAJO","INCIDENTE SIN LESIÓN","CASI ACCIDENTE","CONDICIÓN INSEGURA","ACTO INSEGURO"]],["lesion","¿Qué lesiones presenta?",["GOLPE O MORETÓN","CORTADURA O HERIDA","RASPADURA O RASGUÑO","QUEMADURA","TORCEDURA (ESGUINCE)","DOLOR O LESIÓN MUSCULAR","FRACTURA (HUESO ROTO)","HINCHAZÓN","APLASTAMIENTO O ATRAPAMIENTO","LESIÓN EN LA CABEZA","SANGRADO","AFECTACIÓN EMOCIONAL (CRISIS DE PANICO O SUSTO INTENSO)","OTRA LESIÓN","NO PRESENTA LESIÓN","POR DETERMINAR"],true,"multi"],["clasificacion","Clasificación inicial de la lesión",["LESIÓN LEVE","REQUIERE VALORACIÓN MEDICA","CON INCAPACIDAD","POR DETERMINAR"]],["actividad","¿Qué actividad se realizaba?","textarea"],["que","Describe lo ocurrido o el riesgo observado","textarea"],["como","¿Cómo ocurrió?","textarea"],["objeto","Equipo, herramienta u objeto involucrado","textarea",false],["parte","¿Qué partes del cuerpo resultaron lesionadas?",["CABEZA O ROSTRO","OJOS","CUELLO","ESPALDA","PECHO O ABDOMEN","BRAZO U HOMBRO","MANOS O DEDOS","PIERNA O RODILLA","PIE O TOBILLO","OTRA"],true,"multi"],["testigos","Nombre de los testigos, si los hubo","text",false],["acciones","¿Qué acciones inmediatas se tomaron?","textarea"],["eppAdecuado","¿El área cuenta con EPP adecuado?",["Sí","No","Parcialmente"],false],["severidad","Severidad preliminar del evento (1 baja – 5 crítica)",["1","2","3","4","5"]],["riesgos","¿Qué factores de riesgo identificaste?",["Falta de orden y limpieza","Herramienta o equipo defectuoso","Falta de capacitación o procedimiento","Distracción o error humano","Incumplimiento de normas de seguridad","Fatiga o exceso de horas laborales","Otro"],false,"multi"],["epp","¿Qué EPP utilizaba la persona?",["Casco de seguridad","Lentes o goggles de protección","Calzado industrial","Guantes de protección","Protección auditiva","Arnés de seguridad","Ninguno"],false,"multi"],["traslado","¿Se requirió traslado a un centro médico?",["Sí","No"]],["avisoNombre","¿A quién se informó? · Nombre","text",false],["avisoPuesto","Puesto de la persona informada","text",false],["aviso","Persona informada (registro anterior)","text",false]],areas:[],users:[],alerts:[],summary:[]
       };
       $('identity').textContent='Demostración · '+role;
