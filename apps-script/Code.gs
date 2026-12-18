@@ -22,7 +22,20 @@ function manager_(u){return ['Admin','Seguridad'].includes(u.role)}
 function safe_(s){s=String(s||'');return /^[=+@-]/.test(s)?"'"+s:s}
 function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('OLEOLAB | Seguridad').setFaviconUrl('https://raw.githubusercontent.com/mr-roberth/Seguridad/main/favicon.png')}
 function visible_(u,r){return manager_(u)||r[2]===u.email||r[4].split(',').includes(u.email)}
-function data() {
+// RPC estable: la app ya usa data() para autenticar y cargar sus vistas.
+// Las operaciones de correo se despachan de forma explícita y conservan
+// la autorización y el bloqueo de las funciones originales.
+function data(action, payload) {
+  if(action!==undefined&&action!==null){
+    const u=user_();
+    if(u.role!=='Admin')throw Error('Solo administradores');
+    if(action==='mail.settings.read')return {mailApi:1,settings:getMailSettings()};
+    if(action==='mail.settings.write'){
+      if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('Configuración inválida');
+      return {mailApi:1,saved:saveMailSettings(payload.type,payload.config,payload.revision)};
+    }
+    throw Error('Operación no reconocida');
+  }
   const userRows = rows_('USUARIOS'), u = user_(userRows);
   const canFollow = u.views.includes('Seguimiento'), canDash = u.views.includes('Dashboard');
   const catalog = catalogState46_();
@@ -34,6 +47,7 @@ function data() {
     return {id:r[0],created:r[1],author:full?r[2]:'',status:r[3],owners:full?r[4]:'',due:full?r[5]:'',fields,limited:!full,assigned:assigned45_(u,r)};
   }) : [];
   return {
+    serverVersion:'4.7.1',
     u,
     fields:u.views.includes('Nueva alerta')||canFollow?form.fields:[],
     areas:u.views.includes('Nueva alerta')||canDash?form.areas:[],

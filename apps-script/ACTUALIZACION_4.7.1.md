@@ -1,0 +1,5 @@
+# Seguridad Oleolab 4.7.1
+## Corrección del panel Correo automático
+Si Apps Script no expone getMailSettings o saveMailSettings a google.script.run, la vista puede mostrar "[name] is not a function". El panel usa ahora el punto de entrada data, ya disponible para cargar la sesión, con dos operaciones explícitas y verificadas en servidor: mail.settings.read y mail.settings.write. Se mantienen los permisos de administrador, la validación de la configuración y la revisión contra cambios concurrentes.
+Sustituye Code.gs e Index.html y vuelve a implementar una nueva versión. Si aún no instalaste Workflow.gs de 4.7.0, sustitúyelo también. No ejecutes setup_ ni borres las hojas.
+La interfaz comprueba el contrato de respuesta del servidor y avisa si el código de Apps Script quedó desactualizado. En pruebas simuladas funcionaron la lectura y el guardado incluso cuando solo data estaba expuesto, y se rechazaron las acciones no autorizadas y servidores anteriores. Falta verificar en el despliegue corporativo real.

@@ -1384,7 +1384,7 @@
 @media(max-width:480px){.sso-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Dashboard ejecutivo v4.7.0 */
+/* Dashboard ejecutivo v4.7.1 */
 .dash-451 .sso-filters { margin: 20px 0; }
 .dash-kpis451 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
 .dash-kpi451 { min-width:0; border:1px solid #dfe9e3; border-radius:15px; background:#fff; padding:14px 16px; box-shadow:0 4px 14px #07372808; }
@@ -1475,7 +1475,7 @@
 <div class="head-tools">
 <div id="offlineNotice" hidden role="status" aria-live="polite">
 </div>
-<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.7.0</button>
+<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.7.1</button>
 <button class="head-btn" id="account" hidden>Cuenta</button>
 </div>
 </header>
@@ -1492,7 +1492,7 @@
 <footer>Oleolab · Sistema interno de seguridad</footer>
 <script>
     let D,tab='Inicio',activeActions=0;
-    const APP_BUILD=40700,APP_VERSION='4.7.0';
+    const APP_BUILD=40701,APP_VERSION='4.7.1';
     let nextRelease=null,checking=false;
     const preview=!(typeof google!=='undefined'&&google.script&&google.script.run);
     const $=id=>document.getElementById(id);
@@ -1502,7 +1502,11 @@
       if(cls)e.className=cls;
       return e
     };
-    const api=(name,...args)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[name](...args));
+    const api=(name,...args)=>new Promise((ok,no)=>{
+      const runner=google.script.run.withSuccessHandler(ok).withFailureHandler(no);
+      if(typeof runner[name]!=='function'){no(Error('La función '+name+' no está disponible en el servidor. Verifica que el código de Apps Script esté actualizado.'));return;}
+      runner[name](...args);
+    });
     const msg=t=>$('msg').textContent=t||'';
     function button(t,fn){
       let b=el('button',t);
@@ -2608,6 +2612,20 @@ function sentence47_(value){
       drawEditor();draw();
     }
     let mailType47='new';
+    async function mailRpc47(action,payload){
+      // data es el mismo punto de entrada que utiliza la sesión al cargar.
+      const response=payload===undefined?await api('data',action):await api('data',action,payload);
+      if(!response||response.mailApi!==1)throw Error('El servidor no tiene habilitada la configuración de correo 4.7.1. Actualiza Code.gs y vuelve a implementar la versión.');
+      if(action==='mail.settings.read'){
+        if(!Array.isArray(response.settings)||response.settings.length!==3)throw Error('No se pudo cargar la configuración de correo.');
+        return response.settings;
+      }
+      if(action==='mail.settings.write'){
+        if(!response.saved||response.saved.type!==payload.type||typeof response.saved.revision!=='string')throw Error('No se pudo confirmar el guardado.');
+        return response.saved;
+      }
+      throw Error('Operación no reconocida');
+    }
     async function renderMail47(){
       if(D.u.role!=='Admin')return;
       const s=section('Correo automático');
@@ -2615,7 +2633,7 @@ function sentence47_(value){
       if(preview){s.append(el('div','Disponible con una cuenta administradora corporativa.','empty'));return}
       const loading=el('p','Cargando configuración…');s.append(loading);
       let settings;
-      try{settings=await api('getMailSettings')}catch(e){loading.textContent=e.message||String(e);s.append(button('Reintentar',()=>render()));return}
+      try{settings=await mailRpc47('mail.settings.read')}catch(e){loading.textContent=e.message||String(e);s.append(button('Reintentar',()=>render()));return}
       if(tab!=='Correo automático'||!s.isConnected)return;loading.remove();
       const drafts={};settings.forEach(x=>drafts[x.type]=JSON.parse(JSON.stringify(x.config)));
       const type=select([]);for(const x of settings){const option=el('option',x.label);option.value=x.type;type.append(option)}
@@ -2671,7 +2689,7 @@ function sentence47_(value){
         }
         const actions=el('div',undefined,'ui-actions');
         actions.append(button('Guardar configuración',async()=>{
-          const answer=await api('saveMailSettings',item.type,c,item.revision);
+          const answer=await mailRpc47('mail.settings.write',{type:item.type,config:c,revision:item.revision});
           settings[settings.findIndex(x=>x.type===item.type)]=answer;drafts[item.type]=JSON.parse(JSON.stringify(answer.config));
           if(s.isConnected&&type.value===item.type)draw();
           msg('Configuración guardada. Se aplicará a las próximas notificaciones de este tipo.');
