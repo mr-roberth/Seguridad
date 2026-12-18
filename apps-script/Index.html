@@ -1384,7 +1384,7 @@
 @media(max-width:480px){.sso-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Dashboard ejecutivo v4.7.1 */
+/* Dashboard ejecutivo v4.8.0 */
 .dash-451 .sso-filters { margin: 20px 0; }
 .dash-kpis451 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
 .dash-kpi451 { min-width:0; border:1px solid #dfe9e3; border-radius:15px; background:#fff; padding:14px 16px; box-shadow:0 4px 14px #07372808; }
@@ -1462,6 +1462,24 @@
 .mail47-status{background:#eaf5ee;color:#087a50;padding:8px 12px;border-radius:10px;font-size:.85rem;margin-bottom:10px}
 @media(max-width:800px){.mail47-layout{grid-template-columns:1fr}.mail47-preview{position:static}}@media(max-width:480px){.mail47-checks{grid-template-columns:1fr}.mail47-editor,.mail47-preview{padding:12px}}
 </style>
+<style>
+.mail48-save{margin:12px 0 4px;width:100%}
+.mail48-instruction{display:block;color:#52675f;font-size:.77rem;line-height:1.4;margin:12px 0 6px;white-space:normal}
+.mail48-row{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:7px;align-items:start;white-space:normal;position:relative}
+.mail48-row .mail48-grip,.mail48-row .mail48-move{background:#eaf2ed;border:1px solid #dce6e1;border-radius:7px;color:#23664c;display:grid;place-items:center;padding:0;min-height:30px;min-width:28px;width:28px;font-size:17px;line-height:1}
+.mail48-row .mail48-grip{cursor:grab;touch-action:none;user-select:none;font-size:23px}
+.mail48-row .mail48-grip:active{cursor:grabbing}
+.mail48-row .mail48-text{min-width:0;display:grid;gap:5px;overflow-wrap:anywhere}
+.mail48-row .mail48-text input{width:100%;min-width:0;border:1px solid #dce6e1;background:#fbfdfb;border-radius:6px;font-weight:700;padding:6px 8px;font-size:.85rem;color:#435951}
+.mail48-row .mail48-text span{padding:0 3px}
+.mail48-controls{display:grid;gap:4px}
+.mail48-row .mail48-move:disabled{opacity:.32;cursor:default}
+.mail48-dragging{opacity:.4;background:#eaf5ee}
+.mail48-before{box-shadow:inset 0 3px 0 #087a50}
+.mail48-after{box-shadow:inset 0 -3px 0 #087a50}
+@media(min-width:801px){.mail47-preview{max-height:calc(100vh - 30px);overflow-y:auto;overscroll-behavior:contain}}
+@media(max-width:600px){.mail48-row{grid-template-columns:38px minmax(0,1fr) 38px}.mail48-row .mail48-grip,.mail48-row .mail48-move{width:36px;min-height:36px}}
+</style>
 </head>
 <body>
 <header>
@@ -1475,7 +1493,7 @@
 <div class="head-tools">
 <div id="offlineNotice" hidden role="status" aria-live="polite">
 </div>
-<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.7.1</button>
+<button class="head-btn" id="update" type="button" title="Comprobar actualización" aria-label="Comprobar actualización">v4.8.0</button>
 <button class="head-btn" id="account" hidden>Cuenta</button>
 </div>
 </header>
@@ -1492,7 +1510,7 @@
 <footer>Oleolab · Sistema interno de seguridad</footer>
 <script>
     let D,tab='Inicio',activeActions=0;
-    const APP_BUILD=40701,APP_VERSION='4.7.1';
+    const APP_BUILD=40800,APP_VERSION='4.8.0';
     let nextRelease=null,checking=false;
     const preview=!(typeof google!=='undefined'&&google.script&&google.script.run);
     const $=id=>document.getElementById(id);
@@ -2612,10 +2630,15 @@ function sentence47_(value){
       drawEditor();draw();
     }
     let mailType47='new';
+    function moveMailField48(fields,key,target,after){
+      if(key===target||!fields.includes(key)||!fields.includes(target))return fields.slice();
+      const next=fields.filter(k=>k!==key),index=next.indexOf(target)+(after?1:0);
+      next.splice(index,0,key);return next;
+    }
     async function mailRpc47(action,payload){
       // data es el mismo punto de entrada que utiliza la sesión al cargar.
       const response=payload===undefined?await api('data',action):await api('data',action,payload);
-      if(!response||response.mailApi!==1)throw Error('El servidor no tiene habilitada la configuración de correo 4.7.1. Actualiza Code.gs y vuelve a implementar la versión.');
+      if(!response||response.mailApi!==2)throw Error('El servidor no tiene habilitada la configuración de correo 4.8.0. Actualiza Code.gs y vuelve a implementar la versión.');
       if(action==='mail.settings.read'){
         if(!Array.isArray(response.settings)||response.settings.length!==3)throw Error('No se pudo cargar la configuración de correo.');
         return response.settings;
@@ -2644,25 +2667,93 @@ function sentence47_(value){
         render();
       });reload.classList.add('secondary');bar.append(reload);s.append(bar);
       const layout=el('div',undefined,'mail47-layout'),editor=el('div',undefined,'mail47-editor'),previewBox=el('div',undefined,'mail47-preview');layout.append(editor,previewBox);s.append(layout);
-      const mailSig47=c=>JSON.stringify([c.enabled,c.subject,c.title,c.intro,c.fields,c.groups,c.attachments]);
+      const mailSig47=c=>JSON.stringify([c.enabled,c.subject,c.title,c.intro,c.fields,Object.keys(c.labels||{}).sort().map(k=>[k,c.labels[k]]),c.groups,c.attachments]);
+      const saving=new Set();
       const sample={folio:'SEG-0001',evento:'Condición insegura',area:'Almacén de PT',estado:'Abierto',status:'Abierto',author:'colaborador@oleolab.mx',fechaEvento:'17/12/2026',horaEvento:'10:30',fechaReporte:'17/12/2026',horaReporte:'10:45',turno:'Mañana',trabajador:'Persona de ejemplo',puesto:'Operador',supervisor:'Supervisor de ejemplo',lesion:'Golpe o moretón',parte:'Manos o dedos',clasificacion:'Lesión leve',actividad:'Inspección de área',que:'Se detectó una condición insegura durante una inspección.',como:'Ejemplo de descripción',objeto:'Equipo de trabajo',testigos:'Persona de ejemplo',acciones:'Se delimitó el área.',eppAdecuado:'Sí',severidad:'2',riesgos:'Falta de orden y limpieza',epp:'Guantes de protección',traslado:'No',avisoNombre:'Responsable de ejemplo',avisoPuesto:'Supervisor',captured:'17/12/2026 10:45',due:'20/12/2026',actor:'admin@oleolab.mx',note:'Se registró una acción preventiva.',owners:'responsable@oleolab.mx'};
       let limited=false;
       function checkbox(parent,label,checked,fn){
         const l=el('label',undefined,'mail47-check'),i=el('input');i.type='checkbox';i.checked=checked;i.onchange=()=>fn(i.checked);l.append(i,document.createTextNode(label));parent.append(l);return i;
       }
+      async function saveTemplate(item){
+        if(saving.has(item.type))return;
+        saving.add(item.type);
+        const snapshot=JSON.parse(JSON.stringify(drafts[item.type]));
+        try{
+          const answer=await mailRpc47('mail.settings.write',{type:item.type,config:snapshot,revision:item.revision});
+          settings[settings.findIndex(x=>x.type===item.type)]=answer;
+          const unchanged=mailSig47(drafts[item.type])===mailSig47(snapshot);
+          if(unchanged)drafts[item.type]=JSON.parse(JSON.stringify(answer.config));
+          if(s.isConnected&&type.value===item.type)draw();
+          msg(unchanged?'Configuración guardada. Se aplicará a las próximas notificaciones de este tipo.':'Configuración guardada. Tienes otros cambios pendientes.');
+        }finally{saving.delete(item.type)}
+      }
+      function bindMailDrag48(handle,row,key,c,body,item){
+        handle.addEventListener('pointerdown',ev=>{
+          if(ev.button!==0||!ev.isPrimary)return;
+          ev.preventDefault();handle.setPointerCapture(ev.pointerId);
+          let target=null,after=false,moved=false;
+          const startY=ev.clientY,startX=ev.clientX;
+          const clear=()=>{body.querySelectorAll('.mail48-before,.mail48-after').forEach(x=>x.classList.remove('mail48-before','mail48-after'));};
+          const move=e=>{
+            if(e.pointerId!==ev.pointerId)return;
+            if(!moved&&Math.hypot(e.clientY-startY,e.clientX-startX)<5)return;
+            moved=true;row.classList.add('mail48-dragging');
+            const rect=previewBox.getBoundingClientRect();
+            if(previewBox.scrollHeight>previewBox.clientHeight+2){
+              if(e.clientY>rect.bottom-40)previewBox.scrollTop+=16;
+              if(e.clientY<rect.top+40)previewBox.scrollTop-=16;
+            }else{
+              if(e.clientY>window.innerHeight-35)window.scrollBy(0,14);
+              if(e.clientY<35)window.scrollBy(0,-14);
+            }
+            clear();const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.mail48-row');
+            if(!hit||!body.contains(hit)||hit===row){target=null;return;}
+            target=hit.dataset.mailKey;const r=hit.getBoundingClientRect();after=e.clientY>r.top+r.height/2;
+            hit.classList.add(after?'mail48-after':'mail48-before');
+          };
+          const finish=e=>{
+            if(e.pointerId!==ev.pointerId)return;
+            handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);handle.removeEventListener('lostpointercapture',finish);
+            clear();row.classList.remove('mail48-dragging');
+            if(handle.hasPointerCapture(ev.pointerId))handle.releasePointerCapture(ev.pointerId);
+            if(e.type==='pointerup'&&moved&&target){c.fields=moveMailField48(c.fields,key,target,after);drawPreview(item);}
+          };
+          handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);handle.addEventListener('lostpointercapture',finish);
+        });
+      }
       function drawPreview(item){
-        const c=drafts[item.type];previewBox.replaceChildren();previewBox.append(el('h3','Vista previa del correo'),el('small','Ejemplo ficticio; no se enviará ningún mensaje.'));
+        const c=drafts[item.type];c.labels=c.labels||{};const scroll=previewBox.scrollTop;previewBox.replaceChildren();previewBox.append(el('h3','Vista previa del correo'),el('small','Ejemplo ficticio; no se enviará ningún mensaje.'));
+        const savePreview=button('Guardar configuración',()=>saveTemplate(item));savePreview.classList.add('mail48-save');previewBox.append(savePreview);
         if(item.type==='new')checkbox(previewBox,'Simular destinatario con acceso limitado',limited,v=>{limited=v;drawPreview(item)});
         const values={...sample,status:item.type==='closure'?'Cerrado':sample.status,estado:item.type==='closure'?'Cerrado':sample.estado};
         const subject=c.subject.replace(/\{(folio|evento|area|estado)\}/g,(_,k)=>values[k]);
         const subj=el('div',undefined,'mail47-subject');subj.append(el('b','Asunto: '),document.createTextNode(subject));previewBox.append(subj);
         if(!c.enabled)previewBox.append(el('div','Envío automático desactivado','mail47-status'));
         const env=el('div',undefined,'mail47-envelope'),head=el('div',undefined,'mail47-head'),body=el('div',undefined,'mail47-body');head.append(el('small','Oleolab · Seguridad e higiene'),el('h3',c.title));body.append(el('p','Estimado equipo,'),el('p',c.intro),el('div','Folio: '+sample.folio,'mail47-folio'));
-        const show=item.fields.filter(([k])=>c.fields.includes(k)&&(item.type!=='new'||!limited||['evento','area','status'].includes(k)));
-        show.forEach(([k,label])=>{const line=el('div',undefined,'mail47-line');line.append(el('b',label),el('span',values[k]||'Dato de ejemplo'));body.append(line)});
+        const definitions=new Map(item.fields),isLimited=item.type==='new'&&limited;
+        const show=c.fields.filter(k=>definitions.has(k)&&(!isLimited||['evento','area','status'].includes(k)));
+        if(show.length)body.append(el('small',isLimited?'Desactiva la simulación para editar las etiquetas y el orden.':'Arrastra el control de cada campo o usa las flechas. Escribe sobre la etiqueta para cambiar su nombre.','mail48-instruction'));
+        show.forEach(k=>{
+          const label=definitions.get(k),line=el('div',undefined,'mail47-line');
+          if(isLimited){line.append(el('b',c.labels[k]||label),el('span',values[k]||'Dato de ejemplo'));body.append(line);return;}
+          line.classList.add('mail48-row');line.dataset.mailKey=k;
+          const grip=el('button',undefined,'mail48-grip');grip.type='button';grip.title='Arrastrar '+label;grip.setAttribute('aria-label','Arrastrar '+label);grip.textContent='⠿';
+          const text=el('div',undefined,'mail48-text'),input=el('input');input.type='text';input.value=c.labels[k]||label;input.maxLength=120;input.title='Campo original: '+label;input.setAttribute('aria-label','Etiqueta de '+label);
+          input.addEventListener('input',()=>{const v=input.value.trim();if(v&&v!==label)c.labels[k]=v;else delete c.labels[k];});
+          input.addEventListener('blur',()=>{if(c.labels[k])c.labels[k]=sentence47_(c.labels[k]);input.value=c.labels[k]||label;});
+          text.append(input,el('span',values[k]||'Dato de ejemplo'));
+          const controls=el('div',undefined,'mail48-controls'),index=c.fields.indexOf(k);
+          for(const [delta,symbol,name] of [[-1,'↑','Subir'],[1,'↓','Bajar']]){
+            const b=el('button',symbol,'mail48-move');b.type='button';b.title=name+' '+label;b.setAttribute('aria-label',b.title);
+            b.disabled=index+delta<0||index+delta>=c.fields.length;
+            b.onclick=()=>{const target=c.fields[c.fields.indexOf(k)+delta];if(!target)return;c.fields=moveMailField48(c.fields,k,target,delta>0);drawPreview(item);};
+            controls.append(b);
+          }
+          line.append(grip,text,controls);body.append(line);bindMailDrag48(grip,line,k,c,body,item);
+        });
         if(item.type==='closure')body.append(el('p',c.attachments?'Se adjuntarán evidencias disponibles, sujetas al límite de tamaño.':'Las evidencias se consultarán dentro del expediente.'));
         if(item.type==='new'&&limited)body.append(el('p','Información personal y médica reservada al personal autorizado.'));
-        body.append(el('p','Consultar sistema de seguridad'),el('small','Información de uso interno y confidencial.'));env.append(head,body);previewBox.append(env);
+        body.append(el('p','Consultar sistema de seguridad'),el('small','Información de uso interno y confidencial.'));env.append(head,body);previewBox.append(env);previewBox.scrollTop=scroll;
       }
       function draw(){
         const item=settings.find(x=>x.type===type.value);if(!item)return;
@@ -2678,7 +2769,7 @@ function sentence47_(value){
         editor.append(grid,el('small','Variables disponibles en el asunto: {folio}, {evento}, {area}, {estado}. El folio y acceso al portal siempre se incluyen en el mensaje.'));
         editor.append(el('h3','Datos que se enviarán'));
         const fieldChecks=el('div',undefined,'mail47-checks');
-        item.fields.forEach(([key,label])=>checkbox(fieldChecks,label,c.fields.includes(key),v=>{c.fields=item.fields.map(x=>x[0]).filter(x=>x===key?v:c.fields.includes(x));change()}));
+        item.fields.forEach(([key,label])=>checkbox(fieldChecks,label,c.fields.includes(key),v=>{if(v&&!c.fields.includes(key))c.fields.push(key);else if(!v)c.fields=c.fields.filter(x=>x!==key);change()}));
         editor.append(fieldChecks);
         if(item.type==='new'){
           editor.append(el('h3','Destinatarios automáticos'));
@@ -2688,12 +2779,7 @@ function sentence47_(value){
           if(item.type==='closure')checkbox(editor,'Adjuntar las evidencias de seguimiento',c.attachments,v=>{c.attachments=v;change()});
         }
         const actions=el('div',undefined,'ui-actions');
-        actions.append(button('Guardar configuración',async()=>{
-          const answer=await mailRpc47('mail.settings.write',{type:item.type,config:c,revision:item.revision});
-          settings[settings.findIndex(x=>x.type===item.type)]=answer;drafts[item.type]=JSON.parse(JSON.stringify(answer.config));
-          if(s.isConnected&&type.value===item.type)draw();
-          msg('Configuración guardada. Se aplicará a las próximas notificaciones de este tipo.');
-        }));
+        actions.append(button('Guardar configuración',()=>saveTemplate(item)));
         const reset=button('Descartar cambios',()=>{drafts[item.type]=JSON.parse(JSON.stringify(item.config));draw()});reset.classList.add('secondary');actions.append(reset);editor.append(actions);
         change();
       }

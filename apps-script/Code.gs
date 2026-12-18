@@ -29,10 +29,10 @@ function data(action, payload) {
   if(action!==undefined&&action!==null){
     const u=user_();
     if(u.role!=='Admin')throw Error('Solo administradores');
-    if(action==='mail.settings.read')return {mailApi:1,settings:getMailSettings()};
+    if(action==='mail.settings.read')return {mailApi:2,settings:getMailSettings()};
     if(action==='mail.settings.write'){
       if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('Configuración inválida');
-      return {mailApi:1,saved:saveMailSettings(payload.type,payload.config,payload.revision)};
+      return {mailApi:2,saved:saveMailSettings(payload.type,payload.config,payload.revision)};
     }
     throw Error('Operación no reconocida');
   }
@@ -47,7 +47,7 @@ function data(action, payload) {
     return {id:r[0],created:r[1],author:full?r[2]:'',status:r[3],owners:full?r[4]:'',due:full?r[5]:'',fields,limited:!full,assigned:assigned45_(u,r)};
   }) : [];
   return {
-    serverVersion:'4.7.1',
+    serverVersion:'4.8.0',
     u,
     fields:u.views.includes('Nueva alerta')||canFollow?form.fields:[],
     areas:u.views.includes('Nueva alerta')||canDash?form.areas:[],
@@ -244,9 +244,9 @@ function mailFieldDefs47_(type){
 function mailDefaults47_(type){
   const title=type==='new'?'Nueva alerta de seguridad':type==='assignment'?'Seguimiento asignado / actualizado':'Alerta cerrada';
   const intro=type==='new'?'Se ha registrado una nueva alerta de seguridad. Agradecemos su apoyo para revisar el evento y realizar el seguimiento correspondiente.':type==='assignment'?'Se ha asignado o actualizado una alerta para tu atención. Ingresa a Mis asignadas para gestionar el compromiso.':'Se ha registrado el cierre de una alerta. Se solicita revisar las acciones y evidencias.';
-  return {enabled:true,subject:'Oleolab | '+title+' · {folio}',title,intro,fields:type==='new'?mailFieldDefs47_(type).map(x=>x[0]):['evento','area','status','due','actor','note'],groups:type==='new'?Object.keys(MAIL_GROUPS47_):[],attachments:type==='closure'};
+  return {enabled:true,subject:'Oleolab | '+title+' · {folio}',title,intro,fields:mailFieldDefs47_(type).map(x=>x[0]).filter(k=>type==='new'||['evento','area','status','due','actor','note'].includes(k)),labels:{},groups:type==='new'?Object.keys(MAIL_GROUPS47_):[],attachments:type==='closure'};
 }
-function mailRevision47_(c){return JSON.stringify([c.enabled,c.subject,c.title,c.intro,c.fields,c.groups,c.attachments])}
+function mailRevision47_(c){return JSON.stringify([c.enabled,c.subject,c.title,c.intro,c.fields,Object.keys(c.labels||{}).sort().map(k=>[k,c.labels[k]]),c.groups,c.attachments])}
 function validMailConfig47_(type,c){
   if(!Object.prototype.hasOwnProperty.call(MAIL_TYPES47_,type)||!c||typeof c!=='object'||typeof c.enabled!=='boolean'||typeof c.attachments!=='boolean')throw Error('Configuración de correo inválida');
   const short=(v,max,label,required)=>{
@@ -256,7 +256,16 @@ function validMailConfig47_(type,c){
   const allowed=mailFieldDefs47_(type).map(x=>x[0]),groups=type==='new'?Object.keys(MAIL_GROUPS47_):[];
   if(!Array.isArray(c.fields)||c.fields.some(x=>!allowed.includes(x))||!Array.isArray(c.groups)||c.groups.some(x=>!groups.includes(x))||c.attachments&&type!=='closure')throw Error('Campos o destinatarios inválidos');
   if(type==='new'&&c.enabled&&!c.groups.length)throw Error('Selecciona al menos un grupo destinatario o desactiva el envío');
-  return {enabled:c.enabled,subject:short(c.subject,180,'Asunto',true),title:short(c.title,120,'Título',true),intro:short(c.intro,1200,'Mensaje',false),fields:allowed.filter(x=>c.fields.includes(x)),groups:groups.filter(x=>c.groups.includes(x)),attachments:c.attachments};
+  // Las claves del formulario conservan su identidad y permisos; solo
+  // se personalizan sus etiquetas y secuencia en el correo.
+  const labels={},custom=c.labels==null?{}:c.labels;
+  if(typeof custom!=='object'||Array.isArray(custom)||Object.keys(custom).some(k=>!allowed.includes(k)))throw Error('Etiquetas de correo inválidas');
+  Object.keys(custom).forEach(k=>{
+    const value=short(custom[k],120,'Etiqueta',true);
+    if(/[\r\n\x00-\x1f\x7f]/.test(value))throw Error('La etiqueta debe escribirse en una sola línea');
+    labels[k]=sentence47_(value);
+  });
+  return {enabled:c.enabled,subject:short(c.subject,180,'Asunto',true),title:short(c.title,120,'Título',true),intro:short(c.intro,1200,'Mensaje',false),fields:[...new Set(c.fields)],labels,groups:groups.filter(x=>c.groups.includes(x)),attachments:c.attachments};
 }
 function mailConfig47_(type){
   if(!Object.prototype.hasOwnProperty.call(MAIL_TYPES47_,type))throw Error('Tipo de correo inválido');
@@ -317,8 +326,9 @@ function mailSubject47_(config,record,fields){
 function mailEntries47_(type,config,record,fields,full=true,context={}){
   const values={...fields,status:record[3],author:record[2],due:record[5]||'Sin definir',actor:context.actor,note:context.note,owners:record[4]};
   if(fields.capturadoLocal&&!isNaN(Date.parse(fields.capturadoLocal)))values.captured=Utilities.formatDate(new Date(fields.capturadoLocal),'America/Mexico_City','yyyy-MM-dd HH:mm:ss');
-  const selected=mailFieldDefs47_(type).filter(([key])=>config.fields.includes(key)&&(full||MAIL_SUMMARY47_.includes(key)));
-  return selected.filter(([key])=>values[key]!=null&&values[key]!==''&&(!Array.isArray(values[key])||values[key].length)).map(([key,label])=>[label,mailValue47_(key,values[key])+(full&&fields[key+'Otro']?' · '+fields[key+'Otro']:'')]);
+  const definitions=new Map(mailFieldDefs47_(type)),labels=config.labels||{};
+  const selected=[...new Set(config.fields)].filter(key=>definitions.has(key)&&(full||MAIL_SUMMARY47_.includes(key)));
+  return selected.filter(key=>values[key]!=null&&values[key]!==''&&(!Array.isArray(values[key])||values[key].length)).map(key=>[Object.prototype.hasOwnProperty.call(labels,key)?labels[key]:definitions.get(key),mailValue47_(key,values[key])+(full&&fields[key+'Otro']?' · '+fields[key+'Otro']:'')]);
 }
 function mailContent47_(type,config,record,fields,full=true,context={}){
   const e=escapeMail_,entries=mailEntries47_(type,config,record,fields,full,context),subject=mailSubject47_(config,record,fields),url=ScriptApp.getService().getUrl();
